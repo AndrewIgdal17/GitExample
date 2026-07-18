@@ -747,6 +747,186 @@
       padding: 1.25rem;
     }
 
+    .modal.modal-wide {
+      width: min(860px, 100%);
+    }
+
+    .form-section-title {
+      grid-column: 1 / -1;
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 0.5rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .form-section-title:first-child {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: none;
+    }
+
+    .pc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-bottom: 0.85rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .pc-list-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.5rem;
+      align-items: center;
+      padding: 0.7rem 0.85rem;
+      background: var(--bg-row);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      width: 100%;
+      font-family: inherit;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .pc-list-item:hover,
+    .pc-list-item.selected {
+      background: var(--bg-row-hover);
+      border-color: var(--gold-dim);
+    }
+
+    .pc-list-item.selected {
+      box-shadow: 0 0 0 1px rgba(212, 168, 75, 0.25);
+    }
+
+    .pc-list-item .pc-name {
+      font-weight: 600;
+      color: var(--gold-bright);
+    }
+
+    .pc-list-item .pc-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .pc-list-actions {
+      display: flex;
+      gap: 0.35rem;
+    }
+
+    .pc-list-actions .btn-ghost {
+      padding: 0.35rem 0.6rem;
+    }
+
+    .pc-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: end;
+      margin-bottom: 0.85rem;
+    }
+
+    .pc-actions .field {
+      flex: 0 0 100px;
+    }
+
+    .pc-actions .btn-primary,
+    .pc-actions .btn-secondary {
+      flex: 1;
+    }
+
+    .charge-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      grid-column: 1 / -1;
+    }
+
+    .charge-row {
+      display: grid;
+      grid-template-columns: 1fr 70px 70px auto;
+      gap: 0.45rem;
+      align-items: end;
+    }
+
+    .charge-trackers {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+    }
+
+    .charge-tracker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.5rem 0.7rem;
+      background: rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+
+    .charge-tracker .charge-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .charge-tracker button {
+      width: 1.55rem;
+      height: 1.55rem;
+      padding: 0;
+      min-width: 0;
+      flex: none;
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.95rem;
+    }
+
+    .charge-tracker button:hover {
+      border-color: var(--gold-dim);
+      color: var(--gold-bright);
+    }
+
+    .sheet-pre {
+      white-space: pre-wrap;
+      font-family: inherit;
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text);
+      margin: 0;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 1.55rem;
+    }
+
+    .checkbox-row input {
+      width: auto;
+    }
+
+    .checkbox-row label {
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.9rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+
     .modal-header {
       display: flex;
       justify-content: space-between;
@@ -866,12 +1046,12 @@
     <header>
       <div class="sigil" aria-hidden="true"></div>
       <h1>Initiative Tracker</h1>
-      <p>D&amp;D 5e combat order — Open5e / SRD bestiary built in</p>
+      <p>D&amp;D 5e combat order — bestiary &amp; player compendium</p>
     </header>
 
     <div class="layout layout-top">
       <section class="panel" aria-labelledby="add-heading">
-        <h2 class="panel-title" id="add-heading">Add Character</h2>
+        <h2 class="panel-title" id="add-heading">Quick Add</h2>
         <form id="add-form" class="form-grid" autocomplete="off">
           <div class="field full">
             <label for="name">Character Name</label>
@@ -918,6 +1098,29 @@
       </section>
     </div>
 
+    <section class="panel" aria-labelledby="pc-heading" style="margin-top: 1.25rem;">
+      <h2 class="panel-title" id="pc-heading">
+        Player Character Compendium
+        <span>Saved in this browser</span>
+      </h2>
+
+      <div class="pc-actions">
+        <button type="button" class="btn-secondary" id="btn-create-pc">Add Character</button>
+        <button type="button" class="btn-secondary" id="btn-edit-pc" disabled>Edit Selected</button>
+        <div class="field">
+          <label for="pc-init-total">Init Total</label>
+          <input type="number" id="pc-init-total" placeholder="or roll" step="1" />
+        </div>
+        <button type="button" class="btn-primary" id="btn-add-pc" disabled>Add to Initiative</button>
+      </div>
+      <p class="hint" style="margin: -0.35rem 0 0.85rem;">
+        Pick a PC below. Leave Init Total blank to roll d20 + their initiative modifier.
+      </p>
+
+      <ul class="pc-list" id="pc-list" aria-label="Saved player characters"></ul>
+      <div class="stat-block" id="selected-pc-sheet" aria-live="polite"></div>
+    </section>
+
     <section class="panel" aria-labelledby="order-heading" style="margin-top: 1.25rem;">
       <h2 class="panel-title" id="order-heading">Combat Order</h2>
 
@@ -935,7 +1138,7 @@
 
     <footer>
       Monster data via <a href="https://open5e.com" target="_blank" rel="noopener">Open5e</a>
-      (SRD &amp; other open licenses). Custom monsters saved in this browser.
+      (SRD &amp; other open licenses). Custom monsters &amp; PCs saved in this browser.
     </footer>
   </div>
 
@@ -1036,12 +1239,242 @@
   </div>
 
   <div class="modal-backdrop" id="view-modal" role="dialog" aria-modal="true" aria-labelledby="view-title">
-    <div class="modal">
+    <div class="modal modal-wide">
       <div class="modal-header">
         <h2 id="view-title">Stat Block</h2>
         <button type="button" class="btn-ghost" id="btn-close-view">Close</button>
       </div>
       <div id="view-stat-block"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pc-modal" role="dialog" aria-modal="true" aria-labelledby="pc-modal-title">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2 id="pc-modal-title">Add Character</h2>
+        <button type="button" class="btn-ghost" id="btn-close-pc">Close</button>
+      </div>
+      <form id="pc-form" class="form-grid" autocomplete="off">
+        <input type="hidden" id="pc-edit-id" value="" />
+
+        <div class="form-section-title">Identity</div>
+        <div class="field">
+          <label for="pc-name">Character Name</label>
+          <input type="text" id="pc-name" required maxlength="60" placeholder="Lyra Nightwind" />
+        </div>
+        <div class="field">
+          <label for="pc-player">Player Name</label>
+          <input type="text" id="pc-player" maxlength="60" placeholder="Optional" />
+        </div>
+        <div class="field">
+          <label for="pc-level">Level</label>
+          <input type="number" id="pc-level" min="1" max="20" value="1" />
+        </div>
+        <div class="field">
+          <label for="pc-race">Race / Species</label>
+          <input type="text" id="pc-race" placeholder="Elf (High)" />
+        </div>
+        <div class="field">
+          <label for="pc-class">Class</label>
+          <input type="text" id="pc-class" placeholder="Wizard" />
+        </div>
+        <div class="field">
+          <label for="pc-subclass">Subclass</label>
+          <input type="text" id="pc-subclass" placeholder="School of Evocation" />
+        </div>
+        <div class="field">
+          <label for="pc-background">Background</label>
+          <input type="text" id="pc-background" placeholder="Sage" />
+        </div>
+        <div class="field">
+          <label for="pc-alignment">Alignment</label>
+          <input type="text" id="pc-alignment" placeholder="Chaotic Good" />
+        </div>
+        <div class="field">
+          <label for="pc-xp">Experience Points</label>
+          <input type="number" id="pc-xp" min="0" value="0" />
+        </div>
+
+        <div class="form-section-title">Combat Stats</div>
+        <div class="field">
+          <label for="pc-ac">Armor Class</label>
+          <input type="number" id="pc-ac" min="1" max="40" value="12" />
+        </div>
+        <div class="field">
+          <label for="pc-init">Initiative Mod</label>
+          <input type="number" id="pc-init" value="0" step="1" />
+          <span class="hint">Defaults to DEX mod if blank on save</span>
+        </div>
+        <div class="field">
+          <label for="pc-speed">Speed</label>
+          <input type="text" id="pc-speed" value="30 ft." />
+        </div>
+        <div class="field">
+          <label for="pc-hp-max">Hit Point Maximum</label>
+          <input type="number" id="pc-hp-max" min="1" max="9999" value="8" />
+        </div>
+        <div class="field">
+          <label for="pc-hp-current">Current HP</label>
+          <input type="number" id="pc-hp-current" min="0" max="9999" value="8" />
+        </div>
+        <div class="field">
+          <label for="pc-hp-temp">Temporary HP</label>
+          <input type="number" id="pc-hp-temp" min="0" max="9999" value="0" />
+        </div>
+        <div class="field">
+          <label for="pc-hit-dice">Hit Dice</label>
+          <input type="text" id="pc-hit-dice" placeholder="1d6" value="1d8" />
+        </div>
+        <div class="field">
+          <label for="pc-prof-bonus">Proficiency Bonus</label>
+          <input type="number" id="pc-prof-bonus" value="2" step="1" />
+        </div>
+        <div class="field checkbox-row">
+          <input type="checkbox" id="pc-inspiration" />
+          <label for="pc-inspiration">Inspiration</label>
+        </div>
+
+        <div class="form-section-title">Ability Scores</div>
+        <div class="field">
+          <label for="pc-str">STR</label>
+          <input type="number" id="pc-str" min="1" max="30" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-dex">DEX</label>
+          <input type="number" id="pc-dex" min="1" max="30" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-con">CON</label>
+          <input type="number" id="pc-con" min="1" max="30" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-int">INT</label>
+          <input type="number" id="pc-int" min="1" max="30" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-wis">WIS</label>
+          <input type="number" id="pc-wis" min="1" max="30" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-cha">CHA</label>
+          <input type="number" id="pc-cha" min="1" max="30" value="10" />
+        </div>
+
+        <div class="form-section-title">Saves, Skills &amp; Senses</div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-saves">Saving Throws</label>
+          <textarea id="pc-saves" placeholder="Dexterity +5, Wisdom +3&#10;Mark proficient saves and bonuses."></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-skills">Skills</label>
+          <textarea id="pc-skills" placeholder="Acrobatics +5, Arcana +7, Stealth +5&#10;List trained skills and bonuses."></textarea>
+        </div>
+        <div class="field">
+          <label for="pc-passive-per">Passive Perception</label>
+          <input type="number" id="pc-passive-per" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-passive-ins">Passive Insight</label>
+          <input type="number" id="pc-passive-ins" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-passive-inv">Passive Investigation</label>
+          <input type="number" id="pc-passive-inv" value="10" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-other-profs">Other Proficiencies &amp; Languages</label>
+          <textarea id="pc-other-profs" placeholder="Light armor, simple weapons; Common, Elvish, Draconic"></textarea>
+        </div>
+
+        <div class="form-section-title">Attacks, Features &amp; Magic</div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-attacks">Attacks &amp; Spellcasting</label>
+          <textarea id="pc-attacks" placeholder="Fire Bolt +5, 1d10 fire&#10;Quarterstaff +2, 1d6 bludgeoning"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-features">Features &amp; Traits / Abilities</label>
+          <textarea id="pc-features" placeholder="Arcane Recovery: Once per day when you finish a short rest…&#10;Fey Ancestry: Advantage on saves against being charmed…"></textarea>
+          <span class="hint">Free-text block for class features, racial traits, feats, etc.</span>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-spells">Spells</label>
+          <textarea id="pc-spells" placeholder="Cantrips: Fire Bolt, Mage Hand, Prestidigitation&#10;1st: Mage Armor, Shield, Magic Missile"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-spell-slots">Spell Slots</label>
+          <textarea id="pc-spell-slots" placeholder="1st: 2/2&#10;2nd: 0/0"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-equipment">Equipment</label>
+          <textarea id="pc-equipment" placeholder="Spellbook, component pouch, explorer's pack, dagger ×2"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-magic-items">Magic Items</label>
+          <textarea id="pc-magic-items" placeholder="Cloak of Protection: +1 to AC and saving throws while worn (requires attunement).&#10;Wand of Magic Missiles: …"></textarea>
+          <span class="hint">Free-text descriptions. Use charge trackers below for limited-use items.</span>
+        </div>
+
+        <div class="form-section-title">Charge Trackers</div>
+        <div class="charge-list" id="pc-charge-list"></div>
+        <div class="btn-row" style="grid-column: 1 / -1; margin-top: 0;">
+          <button type="button" class="btn-ghost" id="btn-add-charge">+ Add Charge Tracker</button>
+        </div>
+
+        <div class="form-section-title">Personality &amp; Notes</div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-traits">Personality Traits</label>
+          <textarea id="pc-traits"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-ideals">Ideals</label>
+          <textarea id="pc-ideals"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-bonds">Bonds</label>
+          <textarea id="pc-bonds"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-flaws">Flaws</label>
+          <textarea id="pc-flaws"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-appearance">Appearance</label>
+          <textarea id="pc-appearance"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-backstory">Backstory / Allies &amp; Organizations</label>
+          <textarea id="pc-backstory"></textarea>
+        </div>
+        <div class="field">
+          <label for="pc-cp">CP</label>
+          <input type="number" id="pc-cp" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="pc-sp">SP</label>
+          <input type="number" id="pc-sp" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="pc-ep">EP</label>
+          <input type="number" id="pc-ep" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="pc-gp">GP</label>
+          <input type="number" id="pc-gp" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="pc-pp">PP</label>
+          <input type="number" id="pc-pp" min="0" value="0" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-notes">Additional Notes</label>
+          <textarea id="pc-notes"></textarea>
+        </div>
+
+        <div class="btn-row" style="grid-column: 1 / -1;">
+          <button type="submit" class="btn-primary" id="pc-save-btn">Save Character</button>
+          <button type="button" class="btn-secondary" id="btn-cancel-pc">Cancel</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1053,6 +1486,7 @@
 
       var OPEN5E = "https://api.open5e.com/v1/monsters/";
       var STORAGE_KEY = "dnd-initiative-custom-monsters";
+      var STORAGE_KEY_PC = "dnd-initiative-player-characters";
 
       /** @type {any[]} */
       var combatants = [];
@@ -1060,8 +1494,11 @@
       var idCounter = 0;
       /** @type {any|null} */
       var selectedMonster = null;
+      /** @type {any|null} */
+      var selectedPc = null;
       var searchTimer = null;
       var searchSeq = 0;
+      var chargeRowCounter = 0;
 
       var form = document.getElementById("add-form");
       var nameInput = document.getElementById("name");
@@ -1084,6 +1521,16 @@
       var createForm = document.getElementById("create-form");
       var viewModal = document.getElementById("view-modal");
       var viewStatBlock = document.getElementById("view-stat-block");
+
+      var pcListEl = document.getElementById("pc-list");
+      var selectedPcSheet = document.getElementById("selected-pc-sheet");
+      var btnCreatePc = document.getElementById("btn-create-pc");
+      var btnEditPc = document.getElementById("btn-edit-pc");
+      var btnAddPc = document.getElementById("btn-add-pc");
+      var pcInitTotal = document.getElementById("pc-init-total");
+      var pcModal = document.getElementById("pc-modal");
+      var pcForm = document.getElementById("pc-form");
+      var pcChargeList = document.getElementById("pc-charge-list");
 
       function rollD20() {
         return Math.floor(Math.random() * 20) + 1;
@@ -1137,6 +1584,35 @@
 
       function saveCustomMonsters(list) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      }
+
+      function loadPlayerCharacters() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY_PC);
+          var list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function savePlayerCharacters(list) {
+        localStorage.setItem(STORAGE_KEY_PC, JSON.stringify(list));
+      }
+
+      function val(id) {
+        var el = document.getElementById(id);
+        return el ? el.value : "";
+      }
+
+      function setVal(id, value) {
+        var el = document.getElementById(id);
+        if (el) el.value = value == null ? "" : String(value);
+      }
+
+      function numVal(id, fallback) {
+        var n = parseInt(val(id), 10);
+        return Number.isFinite(n) ? n : fallback;
       }
 
       function parseAbilityLines(text) {
@@ -1292,6 +1768,432 @@
         );
       }
 
+      function emptyPc() {
+        return {
+          id: "",
+          name: "",
+          playerName: "",
+          level: 1,
+          race: "",
+          className: "",
+          subclass: "",
+          background: "",
+          alignment: "",
+          xp: 0,
+          armorClass: 12,
+          initiativeMod: 0,
+          speed: "30 ft.",
+          maxHp: 8,
+          currentHp: 8,
+          tempHp: 0,
+          hitDice: "1d8",
+          proficiencyBonus: 2,
+          inspiration: false,
+          strength: 10,
+          dexterity: 10,
+          constitution: 10,
+          intelligence: 10,
+          wisdom: 10,
+          charisma: 10,
+          savingThrows: "",
+          skills: "",
+          passivePerception: 10,
+          passiveInsight: 10,
+          passiveInvestigation: 10,
+          otherProficiencies: "",
+          attacks: "",
+          features: "",
+          spells: "",
+          spellSlots: "",
+          equipment: "",
+          magicItems: "",
+          charges: [],
+          personalityTraits: "",
+          ideals: "",
+          bonds: "",
+          flaws: "",
+          appearance: "",
+          backstory: "",
+          cp: 0,
+          sp: 0,
+          ep: 0,
+          gp: 0,
+          pp: 0,
+          notes: "",
+        };
+      }
+
+      function normalizePc(raw) {
+        var base = emptyPc();
+        var pc = Object.assign(base, raw || {});
+        pc.charges = Array.isArray(pc.charges)
+          ? pc.charges.map(function (c) {
+              return {
+                id: c.id || ("ch-" + (++chargeRowCounter)),
+                name: c.name || "Item",
+                current: Number.isFinite(c.current) ? c.current : 0,
+                max: Number.isFinite(c.max) ? c.max : 0,
+              };
+            })
+          : [];
+        if (!Number.isFinite(pc.initiativeMod)) {
+          pc.initiativeMod = abilityMod(pc.dexterity);
+        }
+        return pc;
+      }
+
+      function renderTextBlock(title, text) {
+        if (!text || !String(text).trim()) return "";
+        return (
+          '<div class="ability-block"><h4>' + escapeHtml(title) + "</h4>" +
+          '<pre class="sheet-pre">' + escapeHtml(text) + "</pre></div>"
+        );
+      }
+
+      function renderChargesHtml(charges, combatantId) {
+        if (!charges || !charges.length) return "";
+        return (
+          '<div class="ability-block"><h4>Charge Trackers</h4><div class="charge-trackers">' +
+          charges
+            .map(function (c, i) {
+              var controls = combatantId
+                ? '<div class="charge-controls">' +
+                    '<button type="button" data-charge-combatant="' + combatantId + '" data-charge-idx="' + i + '" data-delta="-1">−</button>' +
+                    "<span>" + c.current + " / " + c.max + "</span>" +
+                    '<button type="button" data-charge-combatant="' + combatantId + '" data-charge-idx="' + i + '" data-delta="1">+</button>' +
+                  "</div>"
+                : "<span>" + c.current + " / " + c.max + "</span>";
+              return (
+                '<div class="charge-tracker"><span>' + escapeHtml(c.name) + "</span>" + controls + "</div>"
+              );
+            })
+            .join("") +
+          "</div></div>"
+        );
+      }
+
+      function renderPcSheetHtml(pc, options) {
+        options = options || {};
+        var combatantId = options.combatantId || null;
+        var subtitle = [
+          pc.race,
+          [pc.className, pc.subclass].filter(Boolean).join(" — "),
+          pc.level ? "Level " + pc.level : "",
+          pc.alignment,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+
+        function ab(score) {
+          return formatMod(abilityMod(score));
+        }
+
+        var currency = [
+          pc.pp ? pc.pp + " PP" : "",
+          pc.gp ? pc.gp + " GP" : "",
+          pc.ep ? pc.ep + " EP" : "",
+          pc.sp ? pc.sp + " SP" : "",
+          pc.cp ? pc.cp + " CP" : "",
+        ]
+          .filter(Boolean)
+          .join(", ");
+
+        return (
+          "<h3>" + escapeHtml(pc.name) + "</h3>" +
+          (pc.playerName ? '<div class="subtitle">Player: ' + escapeHtml(pc.playerName) + "</div>" : "") +
+          '<div class="subtitle">' + escapeHtml(subtitle || "Player character") + "</div>" +
+          '<div class="source">Player Character Compendium' +
+            (pc.inspiration ? " · Inspiration" : "") +
+            (pc.background ? " · " + escapeHtml(pc.background) : "") +
+          "</div>" +
+          '<hr class="stat-rule" />' +
+          '<div class="stat-grid">' +
+            '<div class="stat-pill"><span class="lbl">AC</span><span class="val">' + escapeHtml(String(pc.armorClass)) + "</span></div>" +
+            '<div class="stat-pill"><span class="lbl">HP</span><span class="val">' + escapeHtml(String(pc.currentHp)) + "/" + escapeHtml(String(pc.maxHp)) + "</span></div>" +
+            '<div class="stat-pill"><span class="lbl">Init</span><span class="val">' + formatMod(pc.initiativeMod) + "</span></div>" +
+          "</div>" +
+          '<div class="stat-line"><strong>Speed</strong> ' + escapeHtml(pc.speed || "—") + "</div>" +
+          '<div class="stat-line"><strong>Hit Dice</strong> ' + escapeHtml(pc.hitDice || "—") + "</div>" +
+          '<div class="stat-line"><strong>Proficiency</strong> ' + formatMod(pc.proficiencyBonus || 0) + "</div>" +
+          (pc.tempHp ? '<div class="stat-line"><strong>Temp HP</strong> ' + pc.tempHp + "</div>" : "") +
+          (pc.xp ? '<div class="stat-line"><strong>XP</strong> ' + pc.xp + "</div>" : "") +
+          '<div class="ability-row">' +
+            ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
+              .map(function (key) {
+                var label = key.slice(0, 3).toUpperCase();
+                var score = pc[key];
+                return (
+                  '<div class="ability"><div class="ab">' + label + "</div>" +
+                  '<div class="score">' + score + "</div>" +
+                  '<div class="mod">' + ab(score) + "</div></div>"
+                );
+              })
+              .join("") +
+          "</div>" +
+          '<div class="stat-line"><strong>Passive Perception</strong> ' + pc.passivePerception +
+            " · <strong>Insight</strong> " + pc.passiveInsight +
+            " · <strong>Investigation</strong> " + pc.passiveInvestigation + "</div>" +
+          renderTextBlock("Saving Throws", pc.savingThrows) +
+          renderTextBlock("Skills", pc.skills) +
+          renderTextBlock("Other Proficiencies & Languages", pc.otherProficiencies) +
+          renderTextBlock("Attacks & Spellcasting", pc.attacks) +
+          renderTextBlock("Features & Traits / Abilities", pc.features) +
+          renderTextBlock("Spells", pc.spells) +
+          renderTextBlock("Spell Slots", pc.spellSlots) +
+          renderTextBlock("Equipment", pc.equipment) +
+          renderTextBlock("Magic Items", pc.magicItems) +
+          renderChargesHtml(pc.charges, combatantId) +
+          renderTextBlock("Personality Traits", pc.personalityTraits) +
+          renderTextBlock("Ideals", pc.ideals) +
+          renderTextBlock("Bonds", pc.bonds) +
+          renderTextBlock("Flaws", pc.flaws) +
+          renderTextBlock("Appearance", pc.appearance) +
+          renderTextBlock("Backstory / Allies", pc.backstory) +
+          (currency ? '<div class="stat-line"><strong>Currency</strong> ' + escapeHtml(currency) + "</div>" : "") +
+          renderTextBlock("Notes", pc.notes)
+        );
+      }
+
+      function clearChargeRows() {
+        pcChargeList.innerHTML = "";
+        chargeRowCounter = 0;
+      }
+
+      function addChargeRow(data) {
+        data = data || { name: "", current: 0, max: 0 };
+        var id = "charge-row-" + (++chargeRowCounter);
+        var row = document.createElement("div");
+        row.className = "charge-row";
+        row.dataset.chargeRow = id;
+        row.innerHTML =
+          '<div class="field"><label>Item</label><input type="text" class="charge-name" placeholder="Wand of Magic Missiles" value="' +
+            escapeAttr(data.name || "") +
+          '" /></div>' +
+          '<div class="field"><label>Current</label><input type="number" class="charge-current" min="0" value="' +
+            (Number.isFinite(data.current) ? data.current : 0) +
+          '" /></div>' +
+          '<div class="field"><label>Max</label><input type="number" class="charge-max" min="0" value="' +
+            (Number.isFinite(data.max) ? data.max : 0) +
+          '" /></div>' +
+          '<button type="button" class="btn-ghost charge-remove" aria-label="Remove tracker">Remove</button>';
+        pcChargeList.appendChild(row);
+      }
+
+      function readChargeRows() {
+        return Array.prototype.slice
+          .call(pcChargeList.querySelectorAll(".charge-row"))
+          .map(function (row) {
+            var name = (row.querySelector(".charge-name").value || "").trim();
+            var current = parseInt(row.querySelector(".charge-current").value, 10);
+            var max = parseInt(row.querySelector(".charge-max").value, 10);
+            if (!name && !current && !max) return null;
+            return {
+              id: "ch-" + Math.random().toString(36).slice(2, 9),
+              name: name || "Charges",
+              current: Number.isFinite(current) ? current : 0,
+              max: Number.isFinite(max) ? max : 0,
+            };
+          })
+          .filter(Boolean);
+      }
+
+      function readPcForm() {
+        var dex = numVal("pc-dex", 10);
+        var initRaw = val("pc-init").trim();
+        var initiativeMod =
+          initRaw === "" ? abilityMod(dex) : parseMod(initRaw);
+
+        return normalizePc({
+          id: val("pc-edit-id") || ("pc-" + Date.now() + "-" + Math.floor(Math.random() * 9999)),
+          name: val("pc-name").trim(),
+          playerName: val("pc-player").trim(),
+          level: numVal("pc-level", 1),
+          race: val("pc-race").trim(),
+          className: val("pc-class").trim(),
+          subclass: val("pc-subclass").trim(),
+          background: val("pc-background").trim(),
+          alignment: val("pc-alignment").trim(),
+          xp: numVal("pc-xp", 0),
+          armorClass: numVal("pc-ac", 10),
+          initiativeMod: initiativeMod,
+          speed: val("pc-speed").trim() || "30 ft.",
+          maxHp: numVal("pc-hp-max", 1),
+          currentHp: numVal("pc-hp-current", 0),
+          tempHp: numVal("pc-hp-temp", 0),
+          hitDice: val("pc-hit-dice").trim(),
+          proficiencyBonus: numVal("pc-prof-bonus", 2),
+          inspiration: document.getElementById("pc-inspiration").checked,
+          strength: numVal("pc-str", 10),
+          dexterity: dex,
+          constitution: numVal("pc-con", 10),
+          intelligence: numVal("pc-int", 10),
+          wisdom: numVal("pc-wis", 10),
+          charisma: numVal("pc-cha", 10),
+          savingThrows: val("pc-saves"),
+          skills: val("pc-skills"),
+          passivePerception: numVal("pc-passive-per", 10),
+          passiveInsight: numVal("pc-passive-ins", 10),
+          passiveInvestigation: numVal("pc-passive-inv", 10),
+          otherProficiencies: val("pc-other-profs"),
+          attacks: val("pc-attacks"),
+          features: val("pc-features"),
+          spells: val("pc-spells"),
+          spellSlots: val("pc-spell-slots"),
+          equipment: val("pc-equipment"),
+          magicItems: val("pc-magic-items"),
+          charges: readChargeRows(),
+          personalityTraits: val("pc-traits"),
+          ideals: val("pc-ideals"),
+          bonds: val("pc-bonds"),
+          flaws: val("pc-flaws"),
+          appearance: val("pc-appearance"),
+          backstory: val("pc-backstory"),
+          cp: numVal("pc-cp", 0),
+          sp: numVal("pc-sp", 0),
+          ep: numVal("pc-ep", 0),
+          gp: numVal("pc-gp", 0),
+          pp: numVal("pc-pp", 0),
+          notes: val("pc-notes"),
+        });
+      }
+
+      function fillPcForm(pc) {
+        pc = normalizePc(pc);
+        setVal("pc-edit-id", pc.id || "");
+        setVal("pc-name", pc.name);
+        setVal("pc-player", pc.playerName);
+        setVal("pc-level", pc.level);
+        setVal("pc-race", pc.race);
+        setVal("pc-class", pc.className);
+        setVal("pc-subclass", pc.subclass);
+        setVal("pc-background", pc.background);
+        setVal("pc-alignment", pc.alignment);
+        setVal("pc-xp", pc.xp);
+        setVal("pc-ac", pc.armorClass);
+        setVal("pc-init", pc.initiativeMod);
+        setVal("pc-speed", pc.speed);
+        setVal("pc-hp-max", pc.maxHp);
+        setVal("pc-hp-current", pc.currentHp);
+        setVal("pc-hp-temp", pc.tempHp);
+        setVal("pc-hit-dice", pc.hitDice);
+        setVal("pc-prof-bonus", pc.proficiencyBonus);
+        document.getElementById("pc-inspiration").checked = !!pc.inspiration;
+        setVal("pc-str", pc.strength);
+        setVal("pc-dex", pc.dexterity);
+        setVal("pc-con", pc.constitution);
+        setVal("pc-int", pc.intelligence);
+        setVal("pc-wis", pc.wisdom);
+        setVal("pc-cha", pc.charisma);
+        setVal("pc-saves", pc.savingThrows);
+        setVal("pc-skills", pc.skills);
+        setVal("pc-passive-per", pc.passivePerception);
+        setVal("pc-passive-ins", pc.passiveInsight);
+        setVal("pc-passive-inv", pc.passiveInvestigation);
+        setVal("pc-other-profs", pc.otherProficiencies);
+        setVal("pc-attacks", pc.attacks);
+        setVal("pc-features", pc.features);
+        setVal("pc-spells", pc.spells);
+        setVal("pc-spell-slots", pc.spellSlots);
+        setVal("pc-equipment", pc.equipment);
+        setVal("pc-magic-items", pc.magicItems);
+        setVal("pc-traits", pc.personalityTraits);
+        setVal("pc-ideals", pc.ideals);
+        setVal("pc-bonds", pc.bonds);
+        setVal("pc-flaws", pc.flaws);
+        setVal("pc-appearance", pc.appearance);
+        setVal("pc-backstory", pc.backstory);
+        setVal("pc-cp", pc.cp);
+        setVal("pc-sp", pc.sp);
+        setVal("pc-ep", pc.ep);
+        setVal("pc-gp", pc.gp);
+        setVal("pc-pp", pc.pp);
+        setVal("pc-notes", pc.notes);
+        clearChargeRows();
+        if (pc.charges.length) {
+          pc.charges.forEach(function (c) { addChargeRow(c); });
+        }
+      }
+
+      function selectPc(pc) {
+        selectedPc = normalizePc(pc);
+        selectedPcSheet.innerHTML = renderPcSheetHtml(selectedPc);
+        selectedPcSheet.classList.add("visible");
+        btnAddPc.disabled = false;
+        btnEditPc.disabled = false;
+        renderPcList();
+      }
+
+      function renderPcList() {
+        var list = loadPlayerCharacters();
+        if (!list.length) {
+          pcListEl.innerHTML =
+            '<li class="empty-state">No player characters yet. Click Add Character to create one.</li>';
+          return;
+        }
+
+        pcListEl.innerHTML = list
+          .map(function (pc) {
+            var selected = selectedPc && selectedPc.id === pc.id;
+            var meta = [
+              pc.className,
+              pc.level ? "Lvl " + pc.level : "",
+              "AC " + pc.armorClass,
+              "HP " + pc.currentHp + "/" + pc.maxHp,
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            return (
+              '<li>' +
+                '<div style="display:grid;grid-template-columns:1fr auto;gap:0.5rem;align-items:center;">' +
+                  '<button type="button" class="pc-list-item' + (selected ? " selected" : "") + '" data-select-pc="' + escapeAttr(pc.id) + '">' +
+                    '<div class="pc-name">' + escapeHtml(pc.name) + "</div>" +
+                    '<div class="pc-meta">' + escapeHtml(meta) + "</div>" +
+                  "</button>" +
+                  '<div class="pc-list-actions">' +
+                    '<button type="button" class="btn-ghost" data-edit-pc="' + escapeAttr(pc.id) + '">Edit</button>' +
+                  "</div>" +
+                "</div>" +
+              "</li>"
+            );
+          })
+          .join("");
+      }
+
+      function openPcModal(pc) {
+        if (pc) {
+          document.getElementById("pc-modal-title").textContent = "Edit Character";
+          document.getElementById("pc-save-btn").textContent = "Save Changes";
+          fillPcForm(pc);
+        } else {
+          document.getElementById("pc-modal-title").textContent = "Add Character";
+          document.getElementById("pc-save-btn").textContent = "Save Character";
+          pcForm.reset();
+          setVal("pc-edit-id", "");
+          setVal("pc-level", 1);
+          setVal("pc-ac", 12);
+          setVal("pc-init", 0);
+          setVal("pc-speed", "30 ft.");
+          setVal("pc-hp-max", 8);
+          setVal("pc-hp-current", 8);
+          setVal("pc-hp-temp", 0);
+          setVal("pc-hit-dice", "1d8");
+          setVal("pc-prof-bonus", 2);
+          document.getElementById("pc-inspiration").checked = false;
+          ["pc-str", "pc-dex", "pc-con", "pc-int", "pc-wis", "pc-cha"].forEach(function (id) {
+            setVal(id, 10);
+          });
+          setVal("pc-passive-per", 10);
+          setVal("pc-passive-ins", 10);
+          setVal("pc-passive-inv", 10);
+          ["pc-cp", "pc-sp", "pc-ep", "pc-gp", "pc-pp", "pc-xp"].forEach(function (id) {
+            setVal(id, 0);
+          });
+          clearChargeRows();
+        }
+        openModal(pcModal);
+        document.getElementById("pc-name").focus();
+      }
+
       function selectMonster(monster) {
         selectedMonster = monster;
         selectedStatBlock.innerHTML = renderStatBlockHtml(monster);
@@ -1431,16 +2333,21 @@
         listEl.innerHTML = combatants
           .map(function (c, i) {
             var isActive = c.id === activeId;
-            var hasStats = !!c.stats;
+            var hasSheet = !!(c.stats || c.pc);
             var meta = escapeHtml(c.rollDetail);
-            if (hasStats) {
+            if (c.stats) {
               meta +=
                 " · AC " + c.stats.armor_class +
                 " · CR " + escapeHtml(String(c.stats.challenge_rating));
+            } else if (c.pc) {
+              meta +=
+                " · AC " + c.pc.armorClass +
+                (c.pc.className ? " · " + escapeHtml(c.pc.className) : "") +
+                (c.pc.level ? " " + c.pc.level : "");
             }
 
             var hpHtml = "";
-            if (hasStats && c.currentHp != null) {
+            if (c.currentHp != null && c.maxHp != null) {
               var low = c.currentHp <= Math.ceil(c.maxHp / 4);
               hpHtml =
                 '<div class="hp-controls">' +
@@ -1456,8 +2363,8 @@
               '<li class="combatant' + (isActive ? " is-active" : "") + '" data-id="' + c.id + '">' +
                 '<span class="rank">' + (i + 1) + "</span>" +
                 '<div class="combatant-info">' +
-                  '<button type="button" class="combatant-name' + (hasStats ? " has-stats" : "") + '"' +
-                    (hasStats ? ' data-view="' + c.id + '"' : "") + ">" +
+                  '<button type="button" class="combatant-name' + (hasSheet ? " has-stats" : "") + '"' +
+                    (hasSheet ? ' data-view="' + c.id + '"' : "") + ">" +
                     escapeHtml(c.name) +
                   "</button>" +
                   '<div class="combatant-meta">' + meta + "</div>" +
@@ -1687,7 +2594,11 @@
         if (viewBtn) {
           var vid = viewBtn.getAttribute("data-view");
           var vc = combatants.find(function (c) { return c.id === vid; });
-          if (vc && vc.stats) {
+          if (vc && vc.pc) {
+            viewStatBlock.innerHTML = renderPcSheetHtml(vc.pc, { combatantId: vc.id });
+            document.getElementById("view-title").textContent = vc.name;
+            openModal(viewModal);
+          } else if (vc && vc.stats) {
             viewStatBlock.innerHTML = renderStatBlockHtml(vc.stats);
             document.getElementById("view-title").textContent = vc.name;
             openModal(viewModal);
@@ -1702,6 +2613,7 @@
           var hc = combatants.find(function (c) { return c.id === hid; });
           if (hc && hc.currentHp != null) {
             hc.currentHp = Math.max(0, Math.min(hc.maxHp, hc.currentHp + delta));
+            if (hc.pc) hc.pc.currentHp = hc.currentHp;
             render();
           }
           return;
@@ -1748,10 +2660,136 @@
         if (e.key === "Escape") {
           closeModal(createModal);
           closeModal(viewModal);
+          closeModal(pcModal);
           searchResults.classList.remove("open");
         }
       });
 
+      /* —— Player Character Compendium —— */
+      btnCreatePc.addEventListener("click", function () {
+        openPcModal(null);
+      });
+
+      btnEditPc.addEventListener("click", function () {
+        if (!selectedPc) return;
+        openPcModal(selectedPc);
+      });
+
+      document.getElementById("btn-close-pc").addEventListener("click", function () {
+        closeModal(pcModal);
+      });
+
+      document.getElementById("btn-cancel-pc").addEventListener("click", function () {
+        closeModal(pcModal);
+      });
+
+      pcModal.addEventListener("click", function (e) {
+        if (e.target === pcModal) closeModal(pcModal);
+      });
+
+      document.getElementById("btn-add-charge").addEventListener("click", function () {
+        addChargeRow({ name: "", current: 0, max: 0 });
+      });
+
+      pcChargeList.addEventListener("click", function (e) {
+        var btn = e.target.closest(".charge-remove");
+        if (!btn) return;
+        var row = btn.closest(".charge-row");
+        if (row) row.remove();
+      });
+
+      pcForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var pc = readPcForm();
+        if (!pc.name) {
+          showToast("Enter a character name.");
+          return;
+        }
+
+        var list = loadPlayerCharacters();
+        var idx = list.findIndex(function (p) { return p.id === pc.id; });
+        if (idx >= 0) {
+          list[idx] = pc;
+        } else {
+          list.unshift(pc);
+        }
+        savePlayerCharacters(list);
+        closeModal(pcModal);
+        selectPc(pc);
+        showToast(pc.name + (idx >= 0 ? " updated." : " saved to compendium."));
+      });
+
+      pcListEl.addEventListener("click", function (e) {
+        var editBtn = e.target.closest("[data-edit-pc]");
+        if (editBtn) {
+          var editId = editBtn.getAttribute("data-edit-pc");
+          var editPc = loadPlayerCharacters().find(function (p) { return p.id === editId; });
+          if (editPc) openPcModal(editPc);
+          return;
+        }
+
+        var selectBtn = e.target.closest("[data-select-pc]");
+        if (!selectBtn) return;
+        var selectId = selectBtn.getAttribute("data-select-pc");
+        var picked = loadPlayerCharacters().find(function (p) { return p.id === selectId; });
+        if (picked) selectPc(picked);
+      });
+
+      btnAddPc.addEventListener("click", function () {
+        if (!selectedPc) {
+          showToast("Pick a player character first.");
+          return;
+        }
+
+        var mod = selectedPc.initiativeMod || 0;
+        var totalRaw = pcInitTotal.value.trim();
+        var total;
+        var rollDetail;
+
+        if (totalRaw === "") {
+          var d20 = rollD20();
+          total = d20 + mod;
+          rollDetail = "d20 (" + d20 + ") " + formatMod(mod);
+        } else {
+          total = parseInt(totalRaw, 10);
+          if (!Number.isFinite(total)) {
+            showToast("Initiative total must be a number.");
+            return;
+          }
+          rollDetail = "Manual total · mod " + formatMod(mod);
+        }
+
+        var pcCopy = JSON.parse(JSON.stringify(selectedPc));
+        addCombatant({
+          id: "c-" + (++idCounter),
+          name: pcCopy.name,
+          modifier: mod,
+          initiative: total,
+          rollDetail: rollDetail,
+          stats: null,
+          pc: pcCopy,
+          currentHp: pcCopy.currentHp != null ? pcCopy.currentHp : pcCopy.maxHp,
+          maxHp: pcCopy.maxHp,
+        });
+
+        pcInitTotal.value = "";
+        showToast(pcCopy.name + " joined at " + total + ".");
+      });
+
+      viewStatBlock.addEventListener("click", function (e) {
+        var chargeBtn = e.target.closest("[data-charge-combatant]");
+        if (!chargeBtn) return;
+        var cid = chargeBtn.getAttribute("data-charge-combatant");
+        var cidx = parseInt(chargeBtn.getAttribute("data-charge-idx"), 10);
+        var delta = parseInt(chargeBtn.getAttribute("data-delta"), 10);
+        var combatant = combatants.find(function (c) { return c.id === cid; });
+        if (!combatant || !combatant.pc || !combatant.pc.charges[cidx]) return;
+        var tracker = combatant.pc.charges[cidx];
+        tracker.current = Math.max(0, Math.min(tracker.max, tracker.current + delta));
+        viewStatBlock.innerHTML = renderPcSheetHtml(combatant.pc, { combatantId: combatant.id });
+      });
+
+      renderPcList();
       render();
       nameInput.focus();
     })();
