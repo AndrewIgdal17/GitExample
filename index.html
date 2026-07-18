@@ -55,7 +55,7 @@
     }
 
     .app {
-      max-width: 920px;
+      max-width: 1120px;
       margin: 0 auto;
     }
 
@@ -649,41 +649,252 @@
       color: var(--text-muted);
     }
 
-    .hp-controls {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.25rem;
-      margin-top: 0.35rem;
+    .combat-layout {
+      display: grid;
+      gap: 1rem;
     }
 
-    .hp-controls button {
-      width: 1.55rem;
-      height: 1.55rem;
-      padding: 0;
-      font-size: 0.95rem;
-      line-height: 1;
-      background: var(--bg-input);
-      color: var(--text);
+    @media (min-width: 900px) {
+      .combat-layout {
+        grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
+        align-items: start;
+      }
+    }
+
+    .damage-source-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: end;
+      margin-bottom: 0.85rem;
+      padding: 0.75rem 0.85rem;
+      background: var(--bg-row);
       border: 1px solid var(--border);
-      border-radius: 4px;
-      min-width: 0;
-      flex: none;
+      border-radius: 8px;
     }
 
-    .hp-controls button:hover {
-      border-color: var(--gold-dim);
-      color: var(--gold-bright);
+    .damage-source-bar .field {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .hp-panel {
+      margin-top: 0.5rem;
+      padding: 0.55rem 0.6rem;
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
     }
 
     .hp-value {
-      font-size: 0.82rem;
-      min-width: 4.5rem;
-      text-align: center;
+      font-size: 0.88rem;
+      font-weight: 600;
       color: var(--text);
     }
 
     .hp-value.low {
       color: var(--crimson-hover);
+    }
+
+    .hp-edit-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .hp-edit-row input[type="number"],
+    .hp-edit-row select {
+      padding: 0.4rem 0.5rem;
+      font-size: 0.88rem;
+      min-height: 2rem;
+    }
+
+    .hp-edit-row input[type="number"] {
+      width: 4.5rem;
+      flex: 0 0 auto;
+    }
+
+    .hp-edit-row select {
+      width: auto;
+      min-width: 7.5rem;
+      flex: 1 1 auto;
+    }
+
+    .hp-edit-row .btn-dmg,
+    .hp-edit-row .btn-heal {
+      flex: 0 0 auto;
+      min-width: 0;
+      padding: 0.4rem 0.7rem;
+      font-size: 0.8rem;
+    }
+
+    .btn-dmg {
+      background: rgba(196, 75, 75, 0.2);
+      color: var(--crimson-hover);
+      border: 1px solid rgba(196, 75, 75, 0.45);
+    }
+
+    .btn-dmg:hover:not(:disabled) {
+      background: rgba(196, 75, 75, 0.32);
+    }
+
+    .btn-heal {
+      background: rgba(61, 155, 110, 0.18);
+      color: var(--emerald-hover);
+      border: 1px solid rgba(61, 155, 110, 0.45);
+    }
+
+    .btn-heal:hover:not(:disabled) {
+      background: rgba(61, 155, 110, 0.3);
+    }
+
+    .hp-quick {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.3rem;
+    }
+
+    .hp-quick button {
+      min-width: 0;
+      flex: 0 0 auto;
+      padding: 0.28rem 0.55rem;
+      font-size: 0.75rem;
+      background: var(--bg-input);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    .hp-quick button:hover {
+      border-color: var(--gold-dim);
+      color: var(--gold-bright);
+    }
+
+    .damage-tracker {
+      position: sticky;
+      top: 1rem;
+      max-height: min(70vh, 640px);
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-row);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .damage-tracker-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .damage-tracker-header h3 {
+      font-family: var(--font-display);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+
+    .damage-totals {
+      padding: 0.7rem 0.85rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.82rem;
+      max-height: 160px;
+      overflow-y: auto;
+    }
+
+    .damage-totals h4 {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .damage-totals + .damage-totals {
+      border-top: none;
+    }
+
+    .damage-totals ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .damage-totals li {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .damage-totals .amt {
+      color: var(--gold-bright);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .damage-log {
+      list-style: none;
+      overflow-y: auto;
+      flex: 1;
+      padding: 0.5rem 0.65rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .damage-log-empty {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      padding: 0.75rem 0.25rem;
+      text-align: center;
+    }
+
+    .damage-log-entry {
+      font-size: 0.82rem;
+      padding: 0.45rem 0.55rem;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 6px;
+      border-left: 3px solid var(--border-strong);
+      line-height: 1.35;
+    }
+
+    .damage-log-entry.kind-damage {
+      border-left-color: var(--crimson);
+    }
+
+    .damage-log-entry.kind-heal {
+      border-left-color: var(--emerald);
+    }
+
+    .damage-log-entry .line-main {
+      color: var(--text);
+    }
+
+    .damage-log-entry .line-meta {
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      margin-top: 0.15rem;
+    }
+
+    .dmg-type-tag {
+      display: inline-block;
+      padding: 0.05rem 0.35rem;
+      border-radius: 4px;
+      background: rgba(212, 168, 75, 0.12);
+      color: var(--gold-bright);
+      font-size: 0.72rem;
+      text-transform: lowercase;
     }
 
     .init-score {
@@ -1133,7 +1344,32 @@
         <span>Awaiting combatants…</span>
       </div>
 
-      <ol class="initiative-list" id="initiative-list" aria-label="Initiative order"></ol>
+      <div class="damage-source-bar">
+        <div class="field">
+          <label for="damage-source">Damage dealt by</label>
+          <select id="damage-source">
+            <option value="">— Unknown / none —</option>
+          </select>
+        </div>
+        <span class="hint" style="flex: 1 1 180px; padding-bottom: 0.35rem;">
+          Defaults to the active turn. Used for the shared damage tracker.
+        </span>
+      </div>
+
+      <div class="combat-layout">
+        <ol class="initiative-list" id="initiative-list" aria-label="Initiative order"></ol>
+
+        <aside class="damage-tracker" aria-label="Combat damage tracker">
+          <div class="damage-tracker-header">
+            <h3>Damage Tracker</h3>
+            <button type="button" class="btn-ghost" id="btn-clear-log">Clear Log</button>
+          </div>
+          <div class="damage-totals" id="damage-totals">
+            <p class="damage-log-empty">No damage recorded yet.</p>
+          </div>
+          <ul class="damage-log" id="damage-log"></ul>
+        </aside>
+      </div>
     </section>
 
     <footer>
@@ -1487,11 +1723,34 @@
       var OPEN5E = "https://api.open5e.com/v1/monsters/";
       var STORAGE_KEY = "dnd-initiative-custom-monsters";
       var STORAGE_KEY_PC = "dnd-initiative-player-characters";
+      var DAMAGE_TYPES = [
+        "slashing",
+        "piercing",
+        "bludgeoning",
+        "fire",
+        "cold",
+        "lightning",
+        "thunder",
+        "acid",
+        "poison",
+        "necrotic",
+        "radiant",
+        "force",
+        "psychic",
+        "other",
+      ];
+      var QUICK_HP = [-5, -10, 5, 10];
 
       /** @type {any[]} */
       var combatants = [];
       var currentIndex = -1;
       var idCounter = 0;
+      var logIdCounter = 0;
+      /** @type {any[]} */
+      var damageLog = [];
+      /** @type {Record<string, { amount: string, type: string }>} */
+      var hpDraft = {};
+      var preferredDamageSource = "";
       /** @type {any|null} */
       var selectedMonster = null;
       /** @type {any|null} */
@@ -1531,6 +1790,9 @@
       var pcModal = document.getElementById("pc-modal");
       var pcForm = document.getElementById("pc-form");
       var pcChargeList = document.getElementById("pc-charge-list");
+      var damageSourceSelect = document.getElementById("damage-source");
+      var damageTotalsEl = document.getElementById("damage-totals");
+      var damageLogEl = document.getElementById("damage-log");
 
       function rollD20() {
         return Math.floor(Math.random() * 20) + 1;
@@ -2315,7 +2577,186 @@
         render();
       }
 
+      function captureHpDrafts() {
+        listEl.querySelectorAll(".hp-panel").forEach(function (panel) {
+          var id = panel.getAttribute("data-hp-target");
+          var amountInput = panel.querySelector(".hp-amount");
+          var typeSelect = panel.querySelector(".hp-type");
+          if (!id || !amountInput || !typeSelect) return;
+          hpDraft[id] = {
+            amount: amountInput.value,
+            type: typeSelect.value,
+          };
+        });
+      }
+
+      function damageTypeOptionsHtml(selected) {
+        return DAMAGE_TYPES.map(function (type) {
+          return (
+            '<option value="' + type + '"' +
+            (type === selected ? " selected" : "") +
+            ">" + type + "</option>"
+          );
+        }).join("");
+      }
+
+      function updateDamageSourceSelect() {
+        var previous = preferredDamageSource || damageSourceSelect.value;
+        var activeId = getActiveId();
+        var options =
+          '<option value="">— Unknown / none —</option>' +
+          combatants
+            .map(function (c) {
+              return (
+                '<option value="' + escapeAttr(c.id) + '">' +
+                escapeHtml(c.name) +
+                "</option>"
+              );
+            })
+            .join("");
+        damageSourceSelect.innerHTML = options;
+
+        if (previous && combatants.some(function (c) { return c.id === previous; })) {
+          damageSourceSelect.value = previous;
+        } else if (activeId) {
+          damageSourceSelect.value = activeId;
+          preferredDamageSource = activeId;
+        } else {
+          damageSourceSelect.value = "";
+        }
+      }
+
+      function renderDamageTracker() {
+        if (!damageLog.length) {
+          damageTotalsEl.innerHTML = '<p class="damage-log-empty">No damage recorded yet.</p>';
+          damageLogEl.innerHTML =
+            '<li class="damage-log-empty">HP changes will appear here for everyone at the table.</li>';
+          return;
+        }
+
+        var dealt = {};
+        var taken = {};
+        var byType = {};
+
+        damageLog.forEach(function (entry) {
+          if (entry.kind !== "damage") return;
+          if (entry.sourceName) {
+            dealt[entry.sourceName] = (dealt[entry.sourceName] || 0) + entry.amount;
+          }
+          taken[entry.targetName] = (taken[entry.targetName] || 0) + entry.amount;
+          byType[entry.type] = (byType[entry.type] || 0) + entry.amount;
+        });
+
+        function totalsList(map) {
+          var keys = Object.keys(map).sort(function (a, b) { return map[b] - map[a]; });
+          if (!keys.length) return '<li><span class="damage-log-empty">—</span></li>';
+          return keys
+            .map(function (k) {
+              return (
+                "<li><span>" + escapeHtml(k) + '</span><span class="amt">' + map[k] + "</span></li>"
+              );
+            })
+            .join("");
+        }
+
+        damageTotalsEl.innerHTML =
+          "<h4>Damage Dealt</h4><ul>" + totalsList(dealt) + "</ul>" +
+          "<h4>Damage Taken</h4><ul>" + totalsList(taken) + "</ul>" +
+          "<h4>By Type</h4><ul>" + totalsList(byType) + "</ul>";
+
+        damageLogEl.innerHTML = damageLog
+          .slice()
+          .reverse()
+          .map(function (entry) {
+            var main;
+            if (entry.kind === "heal") {
+              main =
+                "<strong>" + escapeHtml(entry.targetName) + "</strong> healed " +
+                entry.amount;
+            } else {
+              main =
+                (entry.sourceName
+                  ? "<strong>" + escapeHtml(entry.sourceName) + "</strong> → "
+                  : "") +
+                "<strong>" + escapeHtml(entry.targetName) + "</strong> took " +
+                entry.amount +
+                ' <span class="dmg-type-tag">' + escapeHtml(entry.type) + "</span>";
+            }
+            return (
+              '<li class="damage-log-entry kind-' + entry.kind + '">' +
+                '<div class="line-main">' + main + "</div>" +
+                '<div class="line-meta">' +
+                  entry.hpBefore + " → " + entry.hpAfter + " HP" +
+                "</div>" +
+              "</li>"
+            );
+          })
+          .join("");
+      }
+
+      function applyHpChange(targetId, rawAmount, type, kind) {
+        var target = combatants.find(function (c) { return c.id === targetId; });
+        if (!target || target.currentHp == null || target.maxHp == null) return;
+
+        var amount = Math.abs(parseInt(rawAmount, 10));
+        if (!Number.isFinite(amount) || amount <= 0) {
+          showToast("Enter a positive HP amount.");
+          return;
+        }
+
+        var hpBefore = target.currentHp;
+        var hpAfter;
+        if (kind === "heal") {
+          hpAfter = Math.min(target.maxHp, target.currentHp + amount);
+          amount = hpAfter - hpBefore;
+          if (amount <= 0) {
+            showToast(target.name + " is already at full HP.");
+            return;
+          }
+        } else {
+          hpAfter = Math.max(0, target.currentHp - amount);
+          amount = hpBefore - hpAfter;
+          if (amount <= 0) {
+            showToast(target.name + " is already at 0 HP.");
+            return;
+          }
+        }
+
+        target.currentHp = hpAfter;
+        if (target.pc) target.pc.currentHp = hpAfter;
+
+        var sourceId = damageSourceSelect.value || "";
+        var source = combatants.find(function (c) { return c.id === sourceId; });
+
+        damageLog.push({
+          id: "log-" + (++logIdCounter),
+          kind: kind,
+          amount: amount,
+          type: kind === "heal" ? "healing" : (type || "other"),
+          sourceId: source ? source.id : "",
+          sourceName: source ? source.name : "",
+          targetId: target.id,
+          targetName: target.name,
+          hpBefore: hpBefore,
+          hpAfter: hpAfter,
+        });
+
+        hpDraft[targetId] = {
+          amount: "",
+          type: type || (hpDraft[targetId] && hpDraft[targetId].type) || "slashing",
+        };
+
+        render();
+        showToast(
+          kind === "heal"
+            ? target.name + " +" + amount + " HP"
+            : target.name + " −" + amount + " " + (type || "damage")
+        );
+      }
+
       function render() {
+        captureHpDrafts();
+        preferredDamageSource = damageSourceSelect.value;
         var activeId = getActiveId();
 
         if (!combatants.length) {
@@ -2324,6 +2765,8 @@
           turnBadge.innerHTML = "<span>Awaiting combatants…</span>";
           btnNext.disabled = true;
           btnClear.disabled = true;
+          updateDamageSourceSelect();
+          renderDamageTracker();
           return;
         }
 
@@ -2349,13 +2792,32 @@
             var hpHtml = "";
             if (c.currentHp != null && c.maxHp != null) {
               var low = c.currentHp <= Math.ceil(c.maxHp / 4);
+              var draft = hpDraft[c.id] || { amount: "", type: "slashing" };
+              var quickBtns = QUICK_HP.map(function (n) {
+                var label = n > 0 ? "+" + n : String(n);
+                return (
+                  '<button type="button" data-hp-quick="' + c.id + '" data-quick="' + n + '">' +
+                  label +
+                  "</button>"
+                );
+              }).join("");
+
               hpHtml =
-                '<div class="hp-controls">' +
-                  '<button type="button" data-hp="' + c.id + '" data-delta="-1" aria-label="Damage">−</button>' +
-                  '<span class="hp-value' + (low ? " low" : "") + '">' +
+                '<div class="hp-panel" data-hp-target="' + c.id + '">' +
+                  '<div class="hp-value' + (low ? " low" : "") + '">' +
                     c.currentHp + " / " + c.maxHp + " HP" +
-                  "</span>" +
-                  '<button type="button" data-hp="' + c.id + '" data-delta="1" aria-label="Heal">+</button>' +
+                  "</div>" +
+                  '<div class="hp-edit-row">' +
+                    '<input type="number" class="hp-amount" min="1" step="1" placeholder="Amt" value="' +
+                      escapeAttr(draft.amount) +
+                    '" aria-label="HP amount for ' + escapeAttr(c.name) + '" />' +
+                    '<select class="hp-type" aria-label="Damage type for ' + escapeAttr(c.name) + '">' +
+                      damageTypeOptionsHtml(draft.type || "slashing") +
+                    "</select>" +
+                    '<button type="button" class="btn-dmg" data-hp-apply="' + c.id + '" data-kind="damage">Dmg</button>' +
+                    '<button type="button" class="btn-heal" data-hp-apply="' + c.id + '" data-kind="heal">Heal</button>' +
+                  "</div>" +
+                  '<div class="hp-quick">' + quickBtns + "</div>" +
                 "</div>";
             }
 
@@ -2386,6 +2848,9 @@
           turnBadge.innerHTML =
             "<span>Press <strong style='color:var(--gold-bright)'>Next Turn</strong> to start combat</span>";
         }
+
+        updateDamageSourceSelect();
+        renderDamageTracker();
       }
 
       function openModal(el) {
@@ -2606,15 +3071,33 @@
           return;
         }
 
-        var hpBtn = e.target.closest("[data-hp]");
-        if (hpBtn) {
-          var hid = hpBtn.getAttribute("data-hp");
-          var delta = parseInt(hpBtn.getAttribute("data-delta"), 10);
-          var hc = combatants.find(function (c) { return c.id === hid; });
-          if (hc && hc.currentHp != null) {
-            hc.currentHp = Math.max(0, Math.min(hc.maxHp, hc.currentHp + delta));
-            if (hc.pc) hc.pc.currentHp = hc.currentHp;
-            render();
+        var applyBtn = e.target.closest("[data-hp-apply]");
+        if (applyBtn) {
+          var applyId = applyBtn.getAttribute("data-hp-apply");
+          var kind = applyBtn.getAttribute("data-kind");
+          var panel = applyBtn.closest(".hp-panel");
+          var amountInput = panel && panel.querySelector(".hp-amount");
+          var typeSelect = panel && panel.querySelector(".hp-type");
+          applyHpChange(
+            applyId,
+            amountInput ? amountInput.value : "",
+            typeSelect ? typeSelect.value : "slashing",
+            kind
+          );
+          return;
+        }
+
+        var quickBtn = e.target.closest("[data-hp-quick]");
+        if (quickBtn) {
+          var quickId = quickBtn.getAttribute("data-hp-quick");
+          var quickVal = parseInt(quickBtn.getAttribute("data-quick"), 10);
+          var qPanel = quickBtn.closest(".hp-panel");
+          var qType = qPanel && qPanel.querySelector(".hp-type");
+          var type = qType ? qType.value : "slashing";
+          if (quickVal < 0) {
+            applyHpChange(quickId, Math.abs(quickVal), type, "damage");
+          } else {
+            applyHpChange(quickId, quickVal, type, "heal");
           }
           return;
         }
@@ -2641,6 +3124,7 @@
       btnNext.addEventListener("click", function () {
         if (!combatants.length) return;
         currentIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % combatants.length;
+        preferredDamageSource = combatants[currentIndex].id;
         render();
         showToast("Now up: " + combatants[currentIndex].name);
         var activeEl = listEl.querySelector(".is-active");
@@ -2652,8 +3136,46 @@
         if (!confirm("Clear the entire initiative order?")) return;
         combatants = [];
         currentIndex = -1;
+        damageLog = [];
+        hpDraft = {};
+        preferredDamageSource = "";
         render();
         showToast("Encounter cleared.");
+      });
+
+      damageSourceSelect.addEventListener("change", function () {
+        preferredDamageSource = damageSourceSelect.value;
+      });
+
+      document.getElementById("btn-clear-log").addEventListener("click", function () {
+        if (!damageLog.length) return;
+        if (!confirm("Clear the damage tracker log?")) return;
+        damageLog = [];
+        renderDamageTracker();
+        showToast("Damage log cleared.");
+      });
+
+      listEl.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        var amountInput = e.target.closest(".hp-amount");
+        if (!amountInput) return;
+        e.preventDefault();
+        var panel = amountInput.closest(".hp-panel");
+        if (!panel) return;
+        var targetId = panel.getAttribute("data-hp-target");
+        var typeSelect = panel.querySelector(".hp-type");
+        var raw = amountInput.value.trim();
+        var signed = parseInt(raw, 10);
+        if (!Number.isFinite(signed) || signed === 0) {
+          showToast("Enter a non-zero HP amount.");
+          return;
+        }
+        // Positive amount = damage; negative amount = healing (Option 1 shortcut)
+        if (signed < 0) {
+          applyHpChange(targetId, Math.abs(signed), typeSelect.value, "heal");
+        } else {
+          applyHpChange(targetId, signed, typeSelect.value, "damage");
+        }
       });
 
       document.addEventListener("keydown", function (e) {
