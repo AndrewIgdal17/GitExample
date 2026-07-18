@@ -1457,6 +1457,22 @@
           <input type="text" id="c-languages" value="—" />
         </div>
         <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-vulnerabilities">Damage Vulnerabilities</label>
+          <input type="text" id="c-vulnerabilities" placeholder="e.g. fire; radiant" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-resistances">Damage Resistances</label>
+          <input type="text" id="c-resistances" placeholder="e.g. cold; bludgeoning, piercing, and slashing from nonmagical attacks" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-immunities">Damage Immunities</label>
+          <input type="text" id="c-immunities" placeholder="e.g. poison, fire" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-condition-immunities">Condition Immunities</label>
+          <input type="text" id="c-condition-immunities" placeholder="e.g. charmed, frightened, poisoned" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
           <label for="c-traits">Special Abilities / Traits</label>
           <textarea id="c-traits" placeholder="Pack Tactics: The wolf has advantage on attack rolls against a creature if at least one of the wolf's allies is within 5 feet of the creature and the ally isn't incapacitated."></textarea>
           <span class="hint">One ability per line: Name: description</span>
@@ -2680,7 +2696,8 @@
                   : "") +
                 "<strong>" + escapeHtml(entry.targetName) + "</strong> took " +
                 entry.amount +
-                ' <span class="dmg-type-tag">' + escapeHtml(entry.type) + "</span>";
+                ' <span class="dmg-type-tag">' + escapeHtml(entry.type) + "</span>" +
+                (entry.defenseNote ? " " + escapeHtml(entry.defenseNote) : "");
             }
             return (
               '<li class="damage-log-entry kind-' + entry.kind + '">' +
@@ -2692,6 +2709,19 @@
             );
           })
           .join("");
+      }
+
+      function defenseNoteForDamage(target, damageType) {
+        if (!target || !target.stats || !damageType || damageType === "other") return "";
+        var t = String(damageType).toLowerCase();
+        function lists(type) {
+          var text = String(target.stats[type] || "").toLowerCase();
+          return text && text.indexOf(t) !== -1;
+        }
+        if (lists("damage_immunities")) return " (immune to " + damageType + ")";
+        if (lists("damage_resistances")) return " (resistant to " + damageType + ")";
+        if (lists("damage_vulnerabilities")) return " (vulnerable to " + damageType + ")";
+        return "";
       }
 
       function applyHpChange(targetId, rawAmount, type, kind) {
@@ -2727,18 +2757,21 @@
 
         var sourceId = damageSourceSelect.value || "";
         var source = combatants.find(function (c) { return c.id === sourceId; });
+        var dmgType = kind === "heal" ? "healing" : (type || "other");
+        var defenseNote = kind === "damage" ? defenseNoteForDamage(target, dmgType) : "";
 
         damageLog.push({
           id: "log-" + (++logIdCounter),
           kind: kind,
           amount: amount,
-          type: kind === "heal" ? "healing" : (type || "other"),
+          type: dmgType,
           sourceId: source ? source.id : "",
           sourceName: source ? source.name : "",
           targetId: target.id,
           targetName: target.name,
           hpBefore: hpBefore,
           hpAfter: hpAfter,
+          defenseNote: defenseNote,
         });
 
         hpDraft[targetId] = {
@@ -2750,7 +2783,7 @@
         showToast(
           kind === "heal"
             ? target.name + " +" + amount + " HP"
-            : target.name + " −" + amount + " " + (type || "damage")
+            : target.name + " −" + amount + " " + dmgType + defenseNote
         );
       }
 
@@ -3011,6 +3044,10 @@
             speed: document.getElementById("c-speed").value.trim() || "30 ft.",
             senses: document.getElementById("c-senses").value.trim(),
             languages: document.getElementById("c-languages").value.trim(),
+            damage_vulnerabilities: document.getElementById("c-vulnerabilities").value.trim(),
+            damage_resistances: document.getElementById("c-resistances").value.trim(),
+            damage_immunities: document.getElementById("c-immunities").value.trim(),
+            condition_immunities: document.getElementById("c-condition-immunities").value.trim(),
             special_abilities: parseAbilityLines(document.getElementById("c-traits").value),
             actions: parseAbilityLines(document.getElementById("c-actions").value),
             isCustom: true,
@@ -3040,6 +3077,10 @@
         document.getElementById("c-speed").value = "30 ft.";
         document.getElementById("c-senses").value = "darkvision 60 ft., passive Perception 11";
         document.getElementById("c-languages").value = "—";
+        document.getElementById("c-vulnerabilities").value = "";
+        document.getElementById("c-resistances").value = "";
+        document.getElementById("c-immunities").value = "";
+        document.getElementById("c-condition-immunities").value = "";
 
         selectMonster(monster);
         showToast(name + " saved to your bestiary.");
