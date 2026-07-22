@@ -1,0 +1,4607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Initiative Tracker — D&amp;D 5e</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Source+Sans+3:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    @layer reset, tokens, base, layout, components, motion;
+
+    @layer tokens {
+      :root {
+        color-scheme: dark;
+
+        --bg-deep: #0c0e12;
+        --bg-panel: #151922;
+        --bg-input: #1c2230;
+        --bg-row: #1a1f2b;
+        --bg-row-hover: #222836;
+        --border: #2a3344;
+        --border-strong: #3d4a5f;
+        --gold: #d4a84b;
+        --gold-bright: #f0c56a;
+        --gold-dim: #8a6b2e;
+        --crimson: #c44b4b;
+        --crimson-hover: #e05a5a;
+        --emerald: #3d9b6e;
+        --emerald-hover: #4bb87f;
+        --text: #e8e4d9;
+        --text-muted: #9a9488;
+
+        --gold-soft: color-mix(in srgb, var(--gold) 22%, transparent);
+        --gold-faint: color-mix(in srgb, var(--gold) 10%, transparent);
+        --gold-glow: color-mix(in srgb, var(--gold) 35%, transparent);
+        --crimson-soft: color-mix(in srgb, var(--crimson) 20%, transparent);
+        --crimson-border: color-mix(in srgb, var(--crimson) 45%, transparent);
+        --emerald-soft: color-mix(in srgb, var(--emerald) 18%, transparent);
+        --emerald-border: color-mix(in srgb, var(--emerald) 45%, transparent);
+        --panel-glass: color-mix(in srgb, var(--bg-panel) 88%, transparent);
+        --ink-soft: color-mix(in srgb, black 22%, transparent);
+
+        --active-glow: var(--gold-soft);
+        --active-border: var(--gold);
+        --shadow: 0 8px 32px color-mix(in srgb, black 45%, transparent);
+        --radius: 10px;
+        --radius-sm: 8px;
+        --font-display: "Cinzel", "Palatino Linotype", serif;
+        --font-body: "Source Sans 3", "Segoe UI", sans-serif;
+
+        --space-1: clamp(0.25rem, 0.4vw, 0.35rem);
+        --space-2: clamp(0.45rem, 0.7vw, 0.65rem);
+        --space-3: clamp(0.75rem, 1.2vw, 1rem);
+        --space-4: clamp(1rem, 1.8vw, 1.35rem);
+        --space-5: clamp(1.35rem, 2.5vw, 2rem);
+        --space-6: clamp(1.75rem, 3vw, 3rem);
+        --app-max: 1120px;
+        --panel-pad: var(--space-4);
+        --ease: 180ms ease;
+        --ease-out: 280ms ease-out;
+      }
+    }
+
+    @layer reset {
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+    }
+
+    @layer base {
+      body {
+        min-block-size: 100vh;
+        font-family: var(--font-body);
+        font-size: clamp(0.95rem, 0.9rem + 0.2vw, 1rem);
+        color: var(--text);
+        line-height: 1.5;
+        padding-block: var(--space-5) var(--space-6);
+        padding-inline: var(--space-3);
+        background:
+          radial-gradient(ellipse 80% 50% at 50% -10%, var(--gold-faint), transparent 55%),
+          radial-gradient(ellipse 60% 40% at 100% 100%, color-mix(in srgb, var(--emerald) 6%, transparent), transparent 50%),
+          linear-gradient(160deg, #0a0c10 0%, #12161f 45%, #0e1118 100%);
+        background-attachment: fixed;
+      }
+
+      :is(h1, h2, h3, h4) {
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      :is(a) {
+        color: var(--gold-dim);
+        text-decoration: none;
+        transition: color var(--ease);
+      }
+
+      a:hover {
+        color: var(--gold);
+      }
+
+      :is(input[type="text"], input[type="number"], textarea, select) {
+        inline-size: 100%;
+        padding-block: 0.7rem;
+        padding-inline: 0.85rem;
+        font-family: var(--font-body);
+        font-size: 1rem;
+        color: var(--text);
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        outline: none;
+        transition: border-color var(--ease), box-shadow var(--ease);
+      }
+
+      textarea {
+        resize: vertical;
+        min-block-size: 72px;
+        line-height: 1.4;
+      }
+
+      :is(input, textarea, select):focus {
+        border-color: var(--gold-dim);
+        box-shadow: 0 0 0 3px var(--gold-soft);
+      }
+
+      :is(input, textarea)::placeholder {
+        color: #5c6578;
+      }
+
+      label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--text-muted);
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      /*
+        Content-sized controls vs shrink panes:
+        - Buttons keep intrinsic label size (no flex-shrink, content min-size).
+        - Layout panes that must truncate use .shrink-pane / min-inline-size: 0.
+        Never put min-inline-size: 0 on labeled actions in cramped flex headers.
+      */
+      button {
+        font-family: var(--font-body);
+        font-size: 0.92rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        padding-block: 0.7rem;
+        padding-inline: 1.15rem;
+        border: none;
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        flex-shrink: 0;
+        min-inline-size: max-content;
+        white-space: nowrap;
+        transition:
+          transform var(--ease),
+          background var(--ease),
+          box-shadow var(--ease),
+          opacity var(--ease),
+          color var(--ease),
+          border-color var(--ease);
+      }
+
+      button:active:not(:disabled) {
+        transform: scale(0.97);
+      }
+
+      button:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
+
+      /* Fixed/icon controls opt out of label-driven min sizing */
+      :is(.btn-remove, .charge-tracker button, .hp-quick button) {
+        min-inline-size: 0;
+        white-space: normal;
+      }
+    }
+
+    @layer layout {
+      .app {
+        max-inline-size: var(--app-max);
+        margin-inline: auto;
+        container-type: inline-size;
+        container-name: app;
+      }
+
+      .layout {
+        display: grid;
+        gap: var(--space-4);
+      }
+
+      .stage {
+        display: grid;
+        gap: var(--space-2);
+      }
+
+      .combat-layout {
+        display: grid;
+        gap: var(--space-3);
+        align-items: start;
+      }
+
+      /* Style combat columns from the enclosing panel container */
+      @container panel (min-width: 720px) {
+        .combat-layout {
+          grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.9fr);
+        }
+      }
+
+      /* Viewport fallback */
+      @media (min-width: 900px) {
+        .combat-layout {
+          grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.9fr);
+        }
+      }
+
+    }
+
+    @layer components {
+      .stage-label {
+        font-family: var(--font-display);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--gold-dim);
+      }
+
+      .roster-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-block-end: var(--space-3);
+        padding: 0.3rem;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+      }
+
+      .roster-tab {
+        flex: 1 1 auto;
+        min-inline-size: 5.5rem;
+        padding-block: 0.55rem;
+        padding-inline: 0.85rem;
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid transparent;
+        border-radius: calc(var(--radius-sm) - 2px);
+        font-size: 0.82rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .roster-tab:hover:not(.is-active) {
+        color: var(--text);
+        background: var(--bg-row);
+      }
+
+      .roster-tab.is-active,
+      .roster-tab[aria-selected="true"] {
+        background: var(--gold-faint);
+        color: var(--gold-bright);
+        border-color: color-mix(in srgb, var(--gold) 28%, transparent);
+        box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 12%, transparent);
+      }
+
+      .roster-pane[hidden] {
+        display: none !important;
+      }
+
+      .roster-frame {
+        display: grid;
+        gap: var(--space-3);
+        align-items: start;
+      }
+
+      @container panel (min-width: 640px) {
+        .roster-frame {
+          grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        }
+      }
+
+      @media (min-width: 700px) {
+        .roster-frame {
+          grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        }
+      }
+
+      /* Panes that share a flex/grid track and may truncate */
+      .shrink-pane,
+      .roster-list-col,
+      .roster-detail-col,
+      .combatant-info {
+        min-inline-size: 0;
+      }
+
+      .roster-list-col .pc-list {
+        margin-block-end: 0;
+        max-block-size: min(320px, 45vh);
+      }
+
+      .roster-detail-col .stat-block:first-child {
+        margin-block-start: 0;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      header {
+        text-align: center;
+        margin-block-end: var(--space-5);
+        animation: fadeDown 0.6s var(--ease-out);
+      }
+
+      header .sigil {
+        display: inline-block;
+        inline-size: 48px;
+        block-size: 48px;
+        aspect-ratio: 1;
+        margin-block-end: 0.75rem;
+        border: 2px solid var(--gold-dim);
+        border-radius: 50%;
+        position: relative;
+        animation: pulseGlow 3s ease-in-out infinite;
+      }
+
+      header .sigil::before,
+      header .sigil::after {
+        content: "";
+        position: absolute;
+        inset: 10px;
+        border: 1.5px solid var(--gold);
+        border-radius: 50%;
+      }
+
+      header .sigil::after {
+        inset: 16px;
+        background: var(--gold);
+        border: none;
+        opacity: 0.85;
+      }
+
+      h1 {
+        font-family: var(--font-display);
+        font-size: clamp(1.6rem, 5vw, 2.1rem);
+        letter-spacing: 0.08em;
+        color: var(--gold-bright);
+        text-shadow: 0 0 40px var(--gold-glow);
+      }
+
+      header p {
+        margin-block-start: 0.4rem;
+        color: var(--text-muted);
+        font-size: clamp(0.88rem, 2vw, 0.95rem);
+      }
+
+      .panel {
+        background: var(--panel-glass);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: var(--panel-pad);
+        animation: fadeUp 0.55s var(--ease-out) both;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        container-type: inline-size;
+        container-name: panel;
+      }
+
+      .panel-title {
+        font-family: var(--font-display);
+        font-size: 0.85rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-block-end: var(--space-3);
+        padding-block-end: 0.55rem;
+        border-block-end: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+      }
+
+      .panel-title span {
+        font-family: var(--font-body);
+        font-size: 0.72rem;
+        letter-spacing: 0.02em;
+        text-transform: none;
+        color: var(--text-muted);
+        font-weight: 400;
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-3);
+      }
+
+      .modal .form-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      @container panel (max-width: 520px) {
+        .form-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+      }
+
+      .field.full {
+        grid-column: 1 / -1;
+      }
+
+      .hint {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        margin-block-start: 1.1rem;
+      }
+
+      .btn-primary {
+        flex: 1;
+        min-inline-size: 140px;
+        background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 100%);
+        color: #1a1408;
+        box-shadow: 0 2px 12px var(--gold-glow);
+        font-weight: 700;
+        letter-spacing: 0.035em;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        box-shadow: 0 4px 20px var(--gold-glow);
+      }
+
+      .btn-secondary {
+        flex: 1;
+        min-inline-size: 120px;
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        font-weight: 600;
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        border-color: var(--gold-dim);
+        background: var(--gold-faint);
+        color: var(--gold);
+      }
+
+      .btn-next {
+        flex: 1.15;
+        min-inline-size: 140px;
+        background: linear-gradient(180deg, var(--emerald-hover) 0%, var(--emerald) 100%);
+        color: #06150e;
+        box-shadow: 0 2px 14px color-mix(in srgb, var(--emerald) 34%, transparent);
+        font-weight: 700;
+        letter-spacing: 0.035em;
+      }
+
+      .btn-next:hover:not(:disabled) {
+        box-shadow: 0 4px 20px color-mix(in srgb, var(--emerald) 42%, transparent);
+      }
+
+      :is(#btn-add, #btn-roll-add, #btn-add-pc) {
+        flex: 1.15;
+      }
+
+      .btn-danger {
+        flex: 0 0 auto;
+        background: transparent;
+        color: var(--crimson);
+        border: 1px solid var(--crimson-border);
+        font-weight: 600;
+      }
+
+      .btn-danger:hover:not(:disabled) {
+        background: var(--crimson-soft);
+        border-color: var(--crimson-hover);
+        color: var(--crimson-hover);
+      }
+
+      .btn-ghost {
+        flex: 0 0 auto;
+        background: transparent;
+        color: var(--gold);
+        border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+        padding-block: 0.45rem;
+        padding-inline: 0.8rem;
+        font-size: 0.8rem;
+      }
+
+      .btn-ghost:hover:not(:disabled) {
+        background: var(--gold-faint);
+      }
+
+      .search-wrap {
+        position: relative;
+      }
+
+      .search-results {
+        position: absolute;
+        z-index: 20;
+        inset-block-start: calc(100% + 4px);
+        inset-inline: 0;
+        max-block-size: 240px;
+        overflow-y: auto;
+        background: color-mix(in srgb, var(--bg-deep) 92%, var(--bg-panel));
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow);
+        display: none;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+
+      .search-results.open {
+        display: block;
+      }
+
+      .search-item {
+        inline-size: 100%;
+        text-align: start;
+        background: transparent;
+        color: var(--text);
+        border: none;
+        border-radius: 0;
+        border-block-end: 1px solid var(--border);
+        padding-block: 0.7rem;
+        padding-inline: 0.9rem;
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-2);
+        align-items: baseline;
+      }
+
+      .search-item:last-child {
+        border-block-end: none;
+      }
+
+      .search-item:hover,
+      .search-item.is-active,
+      .search-item[aria-selected="true"] {
+        background: var(--bg-row-hover);
+        color: var(--gold-bright);
+      }
+
+      .search-item:focus-visible {
+        outline: 2px solid var(--gold-bright);
+        outline-offset: -2px;
+        background: var(--bg-row-hover);
+        color: var(--gold-bright);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent);
+      }
+
+      .search-item .meta {
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        white-space: nowrap;
+      }
+
+      .search-item .badge-custom {
+        color: var(--emerald-hover);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .search-status {
+        margin-block-start: 0.45rem;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        min-block-size: 1.2em;
+      }
+
+      .monster-actions,
+      .pc-actions,
+      .combat-controls,
+      .damage-source-bar,
+      .hp-edit-row,
+      .hp-quick,
+      .btn-row,
+      .pc-list-actions,
+      .charge-tracker .charge-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+      }
+
+      .monster-actions,
+      .pc-actions,
+      .damage-source-bar {
+        align-items: end;
+      }
+
+      .monster-actions {
+        margin-block-start: 0.85rem;
+      }
+
+      .monster-actions .field {
+        flex: 0 0 88px;
+      }
+
+      :is(.monster-actions, .pc-actions) :is(.btn-primary, .btn-secondary) {
+        flex: 1;
+      }
+
+      .stat-block {
+        margin-block-start: var(--space-3);
+        border: 1px solid color-mix(in srgb, var(--gold) 28%, transparent);
+        border-radius: var(--radius-sm);
+        background:
+          linear-gradient(180deg, var(--gold-faint), transparent 40%),
+          var(--bg-input);
+        padding-block: 1rem;
+        padding-inline: 1.05rem;
+        max-block-size: 420px;
+        overflow-y: auto;
+        display: none;
+      }
+
+      .stat-block.visible {
+        display: block;
+        animation: fadeUp 0.3s var(--ease-out);
+      }
+
+      .stat-block h3 {
+        font-family: var(--font-display);
+        color: var(--gold-bright);
+        font-size: clamp(1.1rem, 2.5vw, 1.25rem);
+        letter-spacing: 0.03em;
+      }
+
+      .stat-block .subtitle {
+        color: var(--text-muted);
+        font-style: italic;
+        font-size: 0.9rem;
+        margin-block-end: 0.65rem;
+      }
+
+      .stat-block .source {
+        font-size: 0.75rem;
+        color: var(--gold-dim);
+        margin-block-end: 0.75rem;
+      }
+
+      .stat-rule {
+        border: none;
+        border-block-start: 2px solid var(--gold-dim);
+        margin-block: 0.65rem;
+        opacity: 0.7;
+      }
+
+      .stat-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--space-1);
+        margin-block: 0.5rem;
+      }
+
+      .stat-pill {
+        background: var(--ink-soft);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding-block: 0.35rem;
+        padding-inline: 0.45rem;
+        text-align: center;
+      }
+
+      .stat-pill .lbl {
+        display: block;
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+
+      .stat-pill .val {
+        font-family: var(--font-display);
+        color: var(--gold-bright);
+        font-size: 0.95rem;
+      }
+
+      .ability-row {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: var(--space-1);
+        margin-block: 0.65rem;
+      }
+
+      .ability {
+        text-align: center;
+        background: var(--ink-soft);
+        border-radius: 6px;
+        padding-block: 0.4rem;
+        padding-inline: 0.2rem;
+        border: 1px solid var(--border);
+      }
+
+      .ability .ab {
+        font-size: 0.68rem;
+        font-weight: 700;
+        color: var(--gold);
+        letter-spacing: 0.04em;
+      }
+
+      .ability .score {
+        font-size: 0.95rem;
+        font-weight: 600;
+      }
+
+      .ability .mod {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .stat-line {
+        font-size: 0.88rem;
+        margin-block: 0.2rem;
+      }
+
+      .stat-line strong {
+        color: var(--gold);
+        font-weight: 600;
+      }
+
+      .ability-block {
+        margin-block-start: 0.75rem;
+      }
+
+      .ability-block h4 {
+        font-family: var(--font-display);
+        font-size: 0.82rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-block-end: 0.4rem;
+        border-block-end: 1px solid var(--border);
+        padding-block-end: 0.25rem;
+      }
+
+      .ability-entry {
+        margin-block-end: 0.55rem;
+        font-size: 0.88rem;
+      }
+
+      .ability-entry .aname {
+        font-weight: 700;
+        color: var(--text);
+        font-style: italic;
+      }
+
+      .combat-command {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        margin-block-end: var(--space-3);
+      }
+
+      @container panel (min-width: 640px) {
+        .combat-command {
+          position: sticky;
+          inset-block-start: 0;
+          z-index: 12;
+          margin-inline: calc(-1 * var(--panel-pad));
+          padding-block: var(--space-2) var(--space-3);
+          padding-inline: var(--panel-pad);
+          background: color-mix(in srgb, var(--bg-panel) 92%, transparent);
+          border-block-end: 1px solid var(--border);
+          box-shadow: 0 10px 24px color-mix(in srgb, black 28%, transparent);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+        }
+      }
+
+      .combat-controls {
+        margin-block-end: 0;
+      }
+
+      .turn-badge {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        padding-block: 0.65rem;
+        padding-inline: 0.9rem;
+        margin-block-end: 0;
+        background: var(--gold-faint);
+        border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
+        border-radius: var(--radius-sm);
+        font-size: 0.9rem;
+        color: var(--text-muted);
+        min-block-size: 2.75rem;
+        transition: background var(--ease), border-color var(--ease), color var(--ease), box-shadow var(--ease);
+      }
+
+      .turn-badge.active {
+        background: linear-gradient(
+          135deg,
+          color-mix(in srgb, var(--gold) 16%, var(--bg-row)),
+          color-mix(in srgb, var(--gold) 8%, var(--bg-panel))
+        );
+        border-color: var(--gold);
+        border-inline-start: 4px solid var(--gold-bright);
+        color: var(--text);
+        box-shadow:
+          inset 0 0 0 1px color-mix(in srgb, var(--gold) 22%, transparent),
+          0 0 28px color-mix(in srgb, var(--gold) 14%, transparent);
+      }
+
+      .turn-badge.active > span:first-child {
+        font-size: 0;
+        line-height: 1;
+        flex-shrink: 0;
+      }
+
+      .turn-badge.active > span:first-child::after {
+        content: "CURRENT TURN";
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-family: var(--font-display);
+      }
+
+      .turn-badge strong {
+        font-family: var(--font-display);
+        color: var(--gold-bright);
+      }
+
+      .turn-badge.active strong {
+        font-size: clamp(1rem, 2.5vw, 1.12rem);
+        color: var(--gold-bright);
+        text-shadow: 0 0 18px var(--gold-glow);
+      }
+
+      .initiative-list,
+      .pc-list,
+      .damage-log,
+      .damage-totals ul,
+      .charge-list,
+      .charge-trackers {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+
+      .initiative-list {
+        min-block-size: 4rem;
+      }
+
+      .empty-state {
+        text-align: center;
+        padding-block: var(--space-5);
+        padding-inline: var(--space-3);
+        color: var(--text-muted);
+        border: 1px dashed var(--border);
+        border-radius: var(--radius-sm);
+      }
+
+      .empty-state .btn-primary {
+        margin-block-start: var(--space-3);
+      }
+
+      .encounter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        align-items: flex-end;
+        padding-block: 0.5rem 0;
+        border-block-start: 1px solid var(--border);
+        margin-block-start: var(--space-2);
+      }
+
+      .encounter-bar .field {
+        flex: 1 1 140px;
+        min-inline-size: 0;
+      }
+
+      .encounter-bar select {
+        font-size: 0.88rem;
+      }
+
+      .encounter-bar :is(.btn-secondary, .btn-ghost) {
+        padding-inline: 0.85rem;
+      }
+
+      .sheet-details {
+        margin-block-start: var(--space-3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--ink-soft);
+      }
+
+      .sheet-details > summary {
+        cursor: pointer;
+        padding-block: 0.65rem;
+        padding-inline: 0.85rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--gold);
+        list-style: none;
+      }
+
+      .sheet-details > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .sheet-details > summary::before {
+        content: "▸";
+        display: inline-block;
+        margin-inline-end: 0.35rem;
+        transition: transform var(--ease);
+      }
+
+      .sheet-details[open] > summary::before {
+        transform: rotate(90deg);
+      }
+
+      .sheet-details .sheet-full {
+        padding-block: 0 0.85rem;
+        padding-inline: 0.85rem;
+      }
+
+      .roster-summary .summary-actions {
+        margin-block-start: 0.65rem;
+        font-size: 0.85rem;
+      }
+
+      .roster-summary .summary-actions h4 {
+        font-family: var(--font-display);
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-block-end: 0.35rem;
+      }
+
+      .summary-action {
+        margin-block-end: 0.35rem;
+      }
+
+      .summary-action .aname {
+        font-weight: 700;
+        font-style: italic;
+      }
+
+      .btn-delete-list {
+        color: var(--crimson);
+      }
+
+      .btn-delete-list:hover:not(:disabled) {
+        color: var(--crimson-hover);
+        background: var(--crimson-soft);
+      }
+
+      .combatant {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        align-items: center;
+        gap: 0.65rem 0.85rem;
+        padding-block: 0.85rem;
+        padding-inline: 1rem;
+        background: var(--bg-row);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        transition:
+          background var(--ease-out),
+          border-color var(--ease-out),
+          box-shadow var(--ease-out),
+          transform var(--ease-out);
+        animation: slideIn 0.35s var(--ease-out);
+      }
+
+      .combatant:hover {
+        background: var(--bg-row-hover);
+      }
+
+      .combatant.is-active {
+        background: var(--active-glow);
+        border-color: var(--active-border);
+        box-shadow:
+          0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent),
+          0 4px 20px color-mix(in srgb, var(--gold) 12%, transparent);
+        transform: translateX(4px);
+      }
+
+      .combatant.is-active .init-score {
+        background: var(--gold);
+        color: #1a1408;
+      }
+
+      .combatant.hp-flash-damage {
+        animation: hpFlashDamage 0.6s var(--ease-out);
+      }
+
+      .combatant.hp-flash-heal {
+        animation: hpFlashHeal 0.6s var(--ease-out);
+      }
+
+      .combatant:has(.hp-value.low) .hp-value {
+        color: var(--crimson-hover);
+      }
+
+      .rank {
+        font-family: var(--font-display);
+        font-size: 0.75rem;
+        color: var(--text-muted);
+        inline-size: 1.5rem;
+        text-align: center;
+      }
+
+      .combatant-name {
+        font-weight: 600;
+        font-size: 1.05rem;
+        background: none;
+        border: none;
+        color: inherit;
+        padding: 0;
+        cursor: default;
+        text-align: start;
+        font-family: inherit;
+      }
+
+      .combatant-name.has-stats {
+        cursor: pointer;
+        color: var(--gold-bright);
+        text-decoration: underline;
+        text-decoration-color: color-mix(in srgb, var(--gold) 35%, transparent);
+        text-underline-offset: 3px;
+      }
+
+      .combatant-name.has-stats:hover {
+        text-decoration-color: var(--gold);
+      }
+
+      .combatant-meta {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .damage-source-bar {
+        margin-block-end: 0;
+        padding-block: 0.75rem;
+        padding-inline: 0.85rem;
+        background: var(--bg-row);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+      }
+
+      .damage-source-bar .field {
+        flex: 1;
+        min-inline-size: 140px;
+      }
+
+      .hp-panel {
+        margin-block-start: 0.5rem;
+        padding-block: 0.55rem;
+        padding-inline: 0.6rem;
+        background: color-mix(in srgb, black 18%, transparent);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+      }
+
+      .hp-value {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .hp-value.low {
+        color: var(--crimson-hover);
+      }
+
+      .hp-edit-row {
+        align-items: center;
+        gap: 0.4rem;
+        flex-wrap: wrap;
+      }
+
+      .hp-edit-row::after {
+        content: "Amount: positive = damage, negative = healing. Press Enter to apply.";
+        flex: 1 1 100%;
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        line-height: 1.35;
+        margin-block-start: 0.1rem;
+      }
+
+      .hp-edit-row :is(input[type="number"], select) {
+        padding-block: 0.4rem;
+        padding-inline: 0.5rem;
+        font-size: 0.88rem;
+        min-block-size: 2rem;
+      }
+
+      .hp-edit-row input[type="number"] {
+        inline-size: 4.5rem;
+        flex: 0 0 auto;
+      }
+
+      .hp-edit-row select {
+        inline-size: auto;
+        min-inline-size: 7.5rem;
+        flex: 1 1 auto;
+      }
+
+      .hp-edit-row :is(.btn-dmg, .btn-heal) {
+        flex: 0 0 auto;
+        padding-block: 0.4rem;
+        padding-inline: 0.7rem;
+        font-size: 0.8rem;
+      }
+
+      .btn-dmg {
+        background: var(--crimson-soft);
+        color: var(--crimson-hover);
+        border: 1px solid var(--crimson-border);
+      }
+
+      .btn-dmg:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--crimson) 32%, transparent);
+      }
+
+      .btn-heal {
+        background: var(--emerald-soft);
+        color: var(--emerald-hover);
+        border: 1px solid var(--emerald-border);
+      }
+
+      .btn-heal:hover:not(:disabled) {
+        background: color-mix(in srgb, var(--emerald) 30%, transparent);
+      }
+
+      .hp-quick {
+        gap: 0.3rem;
+      }
+
+      .hp-quick button {
+        min-inline-size: 0;
+        flex: 0 0 auto;
+        padding-block: 0.28rem;
+        padding-inline: 0.55rem;
+        font-size: 0.75rem;
+        background: var(--bg-input);
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        border-radius: 5px;
+      }
+
+      .hp-quick button:hover {
+        border-color: var(--gold-dim);
+        color: var(--gold-bright);
+      }
+
+      :is(
+        .hp-quick button,
+        .btn-remove,
+        .charge-tracker button,
+        .btn-ghost,
+        .btn-dmg,
+        .btn-heal,
+        .btn-danger,
+        .btn-secondary
+      ):focus-visible {
+        outline: 2px solid var(--gold-bright);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 3px var(--gold-soft);
+      }
+
+      :is(.btn-primary, .btn-next):focus-visible {
+        outline: 2px solid var(--gold-bright);
+        outline-offset: 2px;
+        box-shadow:
+          0 0 0 3px var(--gold-soft),
+          0 2px 14px var(--gold-glow);
+      }
+
+      .damage-tracker {
+        position: sticky;
+        inset-block-start: 1rem;
+        max-block-size: min(70vh, 640px);
+        display: flex;
+        flex-direction: column;
+        background: color-mix(in srgb, var(--bg-row) 90%, transparent);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+
+      @container panel (max-width: 719px) {
+        .damage-tracker {
+          position: static;
+        }
+      }
+
+      .damage-tracker-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-2);
+        padding-block: 0.75rem;
+        padding-inline: 0.85rem;
+        border-block-end: 1px solid var(--border);
+      }
+
+      .damage-tracker-header h3 {
+        font-family: var(--font-display);
+        font-size: 0.78rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--gold);
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .damage-tracker-header :is(button, .btn-ghost) {
+        flex: 0 0 auto;
+      }
+
+      .damage-tracker-collapse > summary {
+        display: none;
+        list-style: none;
+        cursor: pointer;
+        padding-block: 0.65rem;
+        padding-inline: 0.85rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--gold);
+        border-block-end: 1px solid var(--border);
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      .damage-tracker-collapse > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .damage-tracker-collapse > summary::before {
+        content: "▸";
+        display: inline-block;
+        margin-inline-end: 0.35rem;
+        transition: transform var(--ease);
+      }
+
+      .damage-tracker-collapse[open] > summary::before {
+        transform: rotate(90deg);
+      }
+
+      .damage-tracker-collapse.is-mobile > summary {
+        display: flex;
+      }
+
+      .damage-tracker-collapse {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-block-size: 0;
+        overflow: hidden;
+      }
+
+      .damage-totals {
+        padding-block: 0.7rem;
+        padding-inline: 0.85rem;
+        border-block-end: 1px solid var(--border);
+        font-size: 0.82rem;
+        max-block-size: 160px;
+        overflow-y: auto;
+      }
+
+      .damage-totals h4 {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        margin-block-end: 0.35rem;
+      }
+
+      .damage-totals ul {
+        margin-block-end: 0.65rem;
+        gap: 0.25rem;
+      }
+
+      .damage-totals li {
+        display: flex;
+        justify-content: space-between;
+        gap: var(--space-2);
+      }
+
+      .damage-totals .amt {
+        color: var(--gold-bright);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .damage-log {
+        overflow-y: auto;
+        flex: 1;
+        padding-block: 0.5rem 0.75rem;
+        padding-inline: 0.65rem;
+        gap: 0.4rem;
+      }
+
+      .damage-log-empty {
+        color: var(--text-muted);
+        font-size: 0.85rem;
+        padding-block: 0.75rem;
+        padding-inline: 0.25rem;
+        text-align: center;
+      }
+
+      .damage-log-entry {
+        font-size: 0.82rem;
+        padding-block: 0.45rem;
+        padding-inline: 0.55rem;
+        background: color-mix(in srgb, black 20%, transparent);
+        border-radius: 6px;
+        border-inline-start: 3px solid var(--border-strong);
+        line-height: 1.35;
+      }
+
+      .damage-log-entry.kind-damage {
+        border-inline-start-color: var(--crimson);
+      }
+
+      .damage-log-entry.kind-heal {
+        border-inline-start-color: var(--emerald);
+      }
+
+      .damage-log-entry .line-main {
+        color: var(--text);
+      }
+
+      .damage-log-entry .line-meta {
+        color: var(--text-muted);
+        font-size: 0.74rem;
+        margin-block-start: 0.15rem;
+      }
+
+      .dmg-type-tag {
+        display: inline-block;
+        padding-block: 0.05rem;
+        padding-inline: 0.35rem;
+        border-radius: 4px;
+        background: var(--gold-faint);
+        color: var(--gold-bright);
+        font-size: 0.72rem;
+        text-transform: lowercase;
+      }
+
+      .init-score {
+        font-family: var(--font-display);
+        font-size: 1.25rem;
+        font-weight: 700;
+        min-inline-size: 2.5rem;
+        text-align: center;
+        padding-block: 0.25rem;
+        padding-inline: 0.5rem;
+        background: var(--bg-input);
+        border-radius: 6px;
+        color: var(--gold-bright);
+      }
+
+      .btn-remove {
+        inline-size: 2rem;
+        block-size: 2rem;
+        aspect-ratio: 1;
+        padding: 0;
+        display: grid;
+        place-items: center;
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid transparent;
+        border-radius: 6px;
+        font-size: 1.1rem;
+        line-height: 1;
+        min-inline-size: 0;
+        flex: none;
+      }
+
+      .btn-remove:hover {
+        color: var(--crimson-hover);
+        border-color: var(--crimson-border);
+        background: var(--crimson-soft);
+      }
+
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        background: color-mix(in srgb, #06080c 72%, transparent);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: var(--space-3);
+        z-index: 50;
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+      }
+
+      .modal-backdrop.open {
+        display: flex;
+      }
+
+      .modal {
+        inline-size: min(640px, 100%);
+        max-block-size: min(90vh, 860px);
+        overflow-y: auto;
+        background: var(--panel-glass);
+        border: 1px solid var(--border-strong);
+        border-radius: 12px;
+        box-shadow: var(--shadow);
+        padding: var(--space-4);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+      }
+
+      .modal.modal-wide {
+        inline-size: min(860px, 100%);
+      }
+
+      .form-section-title {
+        grid-column: 1 / -1;
+        font-family: var(--font-display);
+        font-size: 0.78rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--gold-bright);
+        margin-block-start: var(--space-4);
+        margin-block-end: var(--space-1);
+        padding-block: 0.55rem 0.4rem;
+        padding-inline: 0.7rem;
+        border-block-start: none;
+        border-inline-start: 3px solid var(--gold);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        background: linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--gold) 14%, transparent),
+          transparent 78%
+        );
+      }
+
+      :is(.form-section-title:first-child, .form-section-title:first-of-type) {
+        margin-block-start: 0;
+      }
+
+      .pc-list {
+        margin-block-end: 0.85rem;
+        max-block-size: 220px;
+        overflow-y: auto;
+        gap: 0.45rem;
+      }
+
+      .pc-list-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: var(--space-2);
+        align-items: center;
+        padding-block: 0.7rem;
+        padding-inline: 0.85rem;
+        background: var(--bg-row);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        cursor: pointer;
+        text-align: start;
+        color: inherit;
+        inline-size: 100%;
+        font-family: inherit;
+        transition: background var(--ease), border-color var(--ease), box-shadow var(--ease);
+      }
+
+      :is(.pc-list-item:hover, .pc-list-item.selected) {
+        background: var(--bg-row-hover);
+        border-color: var(--gold-dim);
+      }
+
+      .pc-list-item.selected {
+        box-shadow: 0 0 0 1px color-mix(in srgb, var(--gold) 25%, transparent);
+      }
+
+      .pc-list-item .pc-name {
+        font-weight: 600;
+        color: var(--gold-bright);
+      }
+
+      .pc-list-item .pc-meta {
+        font-size: 0.78rem;
+        color: var(--text-muted);
+      }
+
+      .pc-list-actions .btn-ghost {
+        padding-block: 0.35rem;
+        padding-inline: 0.6rem;
+      }
+
+      .pc-actions {
+        margin-block-end: 0.85rem;
+      }
+
+      .pc-actions .field {
+        flex: 0 0 100px;
+      }
+
+      .charge-list {
+        grid-column: 1 / -1;
+      }
+
+      .charge-row {
+        display: grid;
+        grid-template-columns: 1fr 70px 70px auto;
+        gap: 0.45rem;
+        align-items: end;
+      }
+
+      .charge-trackers {
+        margin-block-start: 0.65rem;
+        gap: 0.45rem;
+      }
+
+      .charge-tracker {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        padding-block: 0.5rem;
+        padding-inline: 0.7rem;
+        background: var(--ink-soft);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        font-size: 0.88rem;
+      }
+
+      .charge-tracker button {
+        inline-size: 1.55rem;
+        block-size: 1.55rem;
+        aspect-ratio: 1;
+        padding: 0;
+        min-inline-size: 0;
+        flex: none;
+        background: var(--bg-input);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        font-size: 0.95rem;
+      }
+
+      .charge-tracker button:hover {
+        border-color: var(--gold-dim);
+        color: var(--gold-bright);
+      }
+
+      .sheet-pre {
+        white-space: pre-wrap;
+        font-family: inherit;
+        font-size: 0.88rem;
+        line-height: 1.45;
+        color: var(--text);
+        margin: 0;
+      }
+
+      .checkbox-row {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        margin-block-start: 1.55rem;
+      }
+
+      .checkbox-row input {
+        inline-size: auto;
+      }
+
+      .checkbox-row label {
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 0.9rem;
+        color: var(--text);
+        font-weight: 500;
+      }
+
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--space-3);
+        margin-block-end: var(--space-3);
+        padding-block-end: 0.65rem;
+        border-block-end: 1px solid var(--border);
+      }
+
+      .modal-header h2 {
+        font-family: var(--font-display);
+        font-size: 1.1rem;
+        color: var(--gold-bright);
+        letter-spacing: 0.05em;
+      }
+
+      .toast {
+        position: fixed;
+        inset-block-end: 1.5rem;
+        inset-inline-start: 50%;
+        transform: translateX(-50%) translateY(120%);
+        background: var(--panel-glass);
+        border: 1px solid var(--gold-dim);
+        color: var(--text);
+        padding-block: 0.75rem;
+        padding-inline: 1.25rem;
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow);
+        font-size: 0.9rem;
+        z-index: 100;
+        opacity: 0;
+        transition: transform var(--ease-out), opacity var(--ease-out);
+        pointer-events: none;
+        max-inline-size: calc(100% - 2rem);
+        text-align: center;
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+
+      footer {
+        text-align: center;
+        margin-block-start: var(--space-5);
+        font-size: 0.75rem;
+        color: #5c6578;
+        letter-spacing: 0.06em;
+      }
+    }
+
+    @layer motion {
+      @keyframes fadeDown {
+        from { opacity: 0; transform: translateY(-12px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      @keyframes slideIn {
+        from { opacity: 0; transform: translateX(-10px); }
+        to { opacity: 1; transform: translateX(0); }
+      }
+
+      @keyframes pulseGlow {
+        0%, 100% { box-shadow: 0 0 0 0 var(--gold-soft); }
+        50% { box-shadow: 0 0 16px 2px var(--gold-glow); }
+      }
+
+      @keyframes hpFlashDamage {
+        0%, 100% {
+          border-color: var(--border);
+          box-shadow: none;
+        }
+        40% {
+          border-color: var(--crimson-hover);
+          box-shadow:
+            0 0 0 2px color-mix(in srgb, var(--crimson) 38%, transparent),
+            0 0 18px color-mix(in srgb, var(--crimson) 22%, transparent);
+        }
+      }
+
+      @keyframes hpFlashHeal {
+        0%, 100% {
+          border-color: var(--border);
+          box-shadow: none;
+        }
+        40% {
+          border-color: var(--emerald-hover);
+          box-shadow:
+            0 0 0 2px color-mix(in srgb, var(--emerald) 38%, transparent),
+            0 0 18px color-mix(in srgb, var(--emerald) 22%, transparent);
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+          scroll-behavior: auto !important;
+        }
+
+        .combatant.hp-flash-damage {
+          border-color: var(--crimson-border);
+          box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--crimson) 30%, transparent);
+        }
+
+        .combatant.hp-flash-heal {
+          border-color: var(--emerald-border);
+          box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--emerald) 30%, transparent);
+        }
+      }
+    }
+
+    @media (max-width: 640px) {
+      :is(.form-grid, .modal .form-grid, .ability-row, .stat-grid) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .ability-row {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .charge-row {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .combat-command {
+        gap: var(--space-2);
+        margin-block-end: var(--space-2);
+      }
+
+      .turn-badge {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-1);
+        min-block-size: 0;
+        padding-block: 0.75rem;
+      }
+
+      .turn-badge.active {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .combat-layout {
+        gap: var(--space-2);
+      }
+
+      .damage-tracker {
+        position: static;
+        max-block-size: min(50vh, 360px);
+      }
+
+      .combatant {
+        padding-block: 0.75rem;
+        padding-inline: 0.85rem;
+        gap: 0.5rem 0.65rem;
+      }
+
+      .init-score {
+        font-size: 1.1rem;
+        min-inline-size: 2.25rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      :is(.form-grid, .modal .form-grid) {
+        grid-template-columns: 1fr;
+      }
+
+      .combatant {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+      }
+
+      .btn-remove {
+        grid-column: 3;
+        grid-row: 1 / 3;
+        align-self: start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="sigil" aria-hidden="true"></div>
+      <h1>Initiative Tracker</h1>
+      <p>Build the cast · then run combat</p>
+    </header>
+
+    <div class="layout">
+      <div class="stage stage-roster">
+        <p class="stage-label">Roster</p>
+        <section class="panel roster-panel" aria-labelledby="roster-heading">
+          <h2 class="panel-title" id="roster-heading">
+            Roster
+            <span>Who can enter combat</span>
+          </h2>
+
+          <div class="roster-tabs" role="tablist" aria-label="Roster modes">
+            <button type="button" class="roster-tab is-active" role="tab" id="tab-party" aria-selected="true" aria-controls="pane-party" data-roster-tab="party">Party</button>
+            <button type="button" class="roster-tab" role="tab" id="tab-monsters" aria-selected="false" aria-controls="pane-monsters" data-roster-tab="monsters" tabindex="-1">Monsters</button>
+            <button type="button" class="roster-tab" role="tab" id="tab-quick" aria-selected="false" aria-controls="pane-quick" data-roster-tab="quick" tabindex="-1">Quick Add</button>
+          </div>
+
+          <div class="roster-panes">
+            <div class="roster-pane is-active" id="pane-party" role="tabpanel" aria-labelledby="tab-party">
+              <h3 class="visually-hidden" id="pc-heading">Player Characters</h3>
+              <div class="roster-frame">
+                <div class="roster-list-col">
+                  <ul class="pc-list" id="pc-list" aria-label="Saved player characters"></ul>
+                </div>
+                <div class="roster-detail-col">
+                  <div class="pc-actions">
+                    <button type="button" class="btn-secondary" id="btn-create-pc" title="Create a new player character in the compendium">Add Character</button>
+                    <button type="button" class="btn-secondary" id="btn-edit-pc" disabled title="Edit the selected player character">Edit</button>
+                    <button type="button" class="btn-danger" id="btn-delete-pc" disabled title="Delete the selected player character from the compendium">Delete</button>
+                    <div class="field">
+                      <label for="pc-init-total">Init Total</label>
+                      <input type="number" id="pc-init-total" placeholder="or roll" step="1" />
+                    </div>
+                    <button type="button" class="btn-primary" id="btn-add-pc" disabled title="Add the selected PC to the initiative order">Add to Combat</button>
+                  </div>
+                  <p class="hint" style="margin: -0.35rem 0 0.85rem;">
+                    Pick a PC from the list. Leave Init Total blank to roll d20 + their initiative modifier.
+                  </p>
+                  <div class="stat-block" id="selected-pc-sheet" aria-live="polite"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="roster-pane" id="pane-monsters" role="tabpanel" aria-labelledby="tab-monsters" hidden>
+              <h3 class="visually-hidden" id="monster-heading">Monster Bestiary</h3>
+              <div class="roster-frame">
+                <div class="roster-list-col">
+                  <div class="field search-wrap">
+                    <label for="monster-search">Search Monsters</label>
+                    <input type="text" id="monster-search" placeholder="Start typing… e.g. Goblin, Owlbear" autocomplete="off" />
+                    <div class="search-results" id="search-results" role="listbox"></div>
+                    <div class="search-status" id="search-status">Search Open5e / SRD, or your custom creatures.</div>
+                  </div>
+                </div>
+                <div class="roster-detail-col">
+                  <div class="stat-block" id="selected-stat-block" aria-live="polite"></div>
+                  <div class="monster-actions">
+                    <div class="field">
+                      <label for="monster-qty">Qty</label>
+                      <input type="number" id="monster-qty" min="1" max="20" value="1" />
+                    </div>
+                    <button type="button" class="btn-primary" id="btn-roll-add" disabled title="Roll initiative and add selected monsters to combat">Roll into Combat</button>
+                    <button type="button" class="btn-secondary" id="btn-create-monster" title="Create a custom monster for your bestiary">Create Monster</button>
+                    <button type="button" class="btn-danger" id="btn-delete-monster" disabled title="Delete the selected custom monster from your bestiary">Delete</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="roster-pane" id="pane-quick" role="tabpanel" aria-labelledby="tab-quick" hidden>
+              <h3 class="visually-hidden" id="add-heading">Quick Add</h3>
+              <form id="add-form" class="form-grid" autocomplete="off">
+                <div class="field full">
+                  <label for="name">Character Name</label>
+                  <input type="text" id="name" name="name" placeholder="e.g. Aragorn" required maxlength="40" />
+                </div>
+                <div class="field">
+                  <label for="modifier">Initiative Mod</label>
+                  <input type="number" id="modifier" name="modifier" placeholder="+2" value="0" step="1" />
+                </div>
+                <div class="field">
+                  <label for="total">Total Roll</label>
+                  <input type="number" id="total" name="total" placeholder="d20 + mod" step="1" />
+                  <span class="hint">Required for characters</span>
+                </div>
+                <div class="btn-row full" style="grid-column: 1 / -1; margin-top: 0.25rem;">
+                  <button type="submit" class="btn-primary" id="btn-add" title="Add this character to the initiative order">Add to Initiative</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="stage stage-combat">
+        <p class="stage-label">Combat</p>
+        <section class="panel" aria-labelledby="order-heading">
+          <h2 class="panel-title" id="order-heading">
+            Combat
+            <span>Live table</span>
+          </h2>
+
+      <div class="combat-command">
+        <div class="combat-controls">
+          <button type="button" class="btn-next" id="btn-next" disabled title="Advance to the next turn in initiative order">Next Turn</button>
+          <button type="button" class="btn-danger" id="btn-clear" disabled title="Remove all combatants and reset combat">Clear All</button>
+        </div>
+
+        <div class="turn-badge" id="turn-badge" aria-live="polite">
+          <span>Awaiting combatants…</span>
+        </div>
+
+        <div class="damage-source-bar">
+          <div class="field">
+            <label for="damage-source">Damage dealt by</label>
+            <select id="damage-source" title="Who dealt damage for the shared damage log (defaults to active turn)">
+              <option value="">— Unknown / none —</option>
+            </select>
+          </div>
+          <span class="hint" style="flex: 1 1 180px; padding-bottom: 0.35rem;">
+            Defaults to the active turn. Used for the shared damage tracker.
+          </span>
+        </div>
+
+        <div class="encounter-bar" aria-label="Encounter saves">
+          <div class="field shrink-pane">
+            <label for="encounter-select">Saved encounters</label>
+            <select id="encounter-select" title="Named encounter saves">
+              <option value="">— Named encounters —</option>
+            </select>
+          </div>
+          <button type="button" class="btn-secondary" id="btn-encounter-save-as" title="Save the current encounter under a name">Save as…</button>
+          <button type="button" class="btn-secondary" id="btn-encounter-load" disabled title="Load the selected named encounter">Load</button>
+          <button type="button" class="btn-ghost btn-delete-list" id="btn-encounter-delete" disabled title="Delete the selected named save">Delete</button>
+        </div>
+      </div>
+
+      <div class="combat-layout">
+        <ol class="initiative-list" id="initiative-list" aria-label="Initiative order"></ol>
+
+        <aside class="damage-tracker" aria-label="Combat damage tracker">
+          <div class="damage-tracker-header">
+            <h3>Damage Tracker</h3>
+            <button type="button" class="btn-ghost" id="btn-clear-log" title="Clear the damage log and totals">Clear Log</button>
+          </div>
+          <details class="damage-tracker-collapse" id="damage-tracker-collapse" open>
+            <summary>Show damage log &amp; totals</summary>
+            <div class="damage-totals" id="damage-totals">
+              <h4>Damage Dealt</h4>
+              <ul><li><span>—</span><span class="amt">0</span></li></ul>
+              <h4>Damage Taken</h4>
+              <ul><li><span>—</span><span class="amt">0</span></li></ul>
+              <h4>Healing</h4>
+              <ul><li><span>—</span><span class="amt">0</span></li></ul>
+            </div>
+            <ul class="damage-log" id="damage-log"></ul>
+          </details>
+        </aside>
+      </div>
+        </section>
+      </div>
+    </div>
+
+    <footer>
+      Monster data via <a href="https://open5e.com" target="_blank" rel="noopener">Open5e</a>
+      (SRD &amp; other open licenses). Custom monsters &amp; PCs saved in this browser.
+    </footer>
+  </div>
+
+  <div class="modal-backdrop" id="create-modal" role="dialog" aria-modal="true" aria-labelledby="create-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="create-title">Create Monster</h2>
+        <button type="button" class="btn-ghost" id="btn-close-create">Close</button>
+      </div>
+      <form id="create-form" class="form-grid" autocomplete="off">
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-name">Name</label>
+          <input type="text" id="c-name" required maxlength="60" placeholder="Shadow Wolf" />
+        </div>
+
+        <div class="form-section-title">Profile</div>
+        <div class="field">
+          <label for="c-size">Size</label>
+          <select id="c-size">
+            <option>Tiny</option>
+            <option selected>Medium</option>
+            <option>Small</option>
+            <option>Large</option>
+            <option>Huge</option>
+            <option>Gargantuan</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="c-type">Type</label>
+          <input type="text" id="c-type" placeholder="Beast" value="Monstrosity" />
+        </div>
+        <div class="field">
+          <label for="c-alignment">Alignment</label>
+          <input type="text" id="c-alignment" placeholder="unaligned" value="unaligned" />
+        </div>
+
+        <div class="form-section-title">Combat Statistics</div>
+        <div class="field">
+          <label for="c-ac">Armor Class</label>
+          <input type="number" id="c-ac" min="1" max="30" value="13" required />
+        </div>
+        <div class="field">
+          <label for="c-hp">Hit Points</label>
+          <input type="number" id="c-hp" min="1" max="9999" value="22" required />
+        </div>
+        <div class="field">
+          <label for="c-cr">Challenge Rating</label>
+          <input type="text" id="c-cr" value="1" placeholder="1/2, 1, 5…" />
+        </div>
+
+        <div class="form-section-title">Ability Scores</div>
+        <div class="field">
+          <label for="c-str">STR</label>
+          <input type="number" id="c-str" min="1" max="30" value="10" />
+        </div>
+        <div class="field">
+          <label for="c-dex">DEX</label>
+          <input type="number" id="c-dex" min="1" max="30" value="14" />
+        </div>
+        <div class="field">
+          <label for="c-con">CON</label>
+          <input type="number" id="c-con" min="1" max="30" value="12" />
+        </div>
+        <div class="field">
+          <label for="c-int">INT</label>
+          <input type="number" id="c-int" min="1" max="30" value="3" />
+        </div>
+        <div class="field">
+          <label for="c-wis">WIS</label>
+          <input type="number" id="c-wis" min="1" max="30" value="12" />
+        </div>
+        <div class="field">
+          <label for="c-cha">CHA</label>
+          <input type="number" id="c-cha" min="1" max="30" value="6" />
+        </div>
+
+        <div class="form-section-title">Movement &amp; Senses</div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-speed">Speed</label>
+          <input type="text" id="c-speed" value="30 ft." placeholder="30 ft., fly 60 ft." />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-senses">Senses</label>
+          <input type="text" id="c-senses" value="darkvision 60 ft., passive Perception 11" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-languages">Languages</label>
+          <input type="text" id="c-languages" value="—" />
+        </div>
+
+        <div class="form-section-title">Defenses</div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-vulnerabilities">Damage Vulnerabilities</label>
+          <input type="text" id="c-vulnerabilities" placeholder="e.g. fire; radiant" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-resistances">Damage Resistances</label>
+          <input type="text" id="c-resistances" placeholder="e.g. cold; bludgeoning, piercing, and slashing from nonmagical attacks" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-immunities">Damage Immunities</label>
+          <input type="text" id="c-immunities" placeholder="e.g. poison, fire" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-condition-immunities">Condition Immunities</label>
+          <input type="text" id="c-condition-immunities" placeholder="e.g. charmed, frightened, poisoned" />
+        </div>
+
+        <div class="form-section-title">Traits &amp; Actions</div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-traits">Special Abilities / Traits</label>
+          <textarea id="c-traits" placeholder="Pack Tactics: The wolf has advantage on attack rolls against a creature if at least one of the wolf's allies is within 5 feet of the creature and the ally isn't incapacitated."></textarea>
+          <span class="hint">One ability per line: Name: description</span>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="c-actions">Actions</label>
+          <textarea id="c-actions" placeholder="Bite: Melee Weapon Attack: +4 to hit, reach 5 ft., one target. Hit: 7 (2d4 + 2) piercing damage."></textarea>
+          <span class="hint">One action per line: Name: description</span>
+        </div>
+        <div class="btn-row" style="grid-column: 1 / -1;">
+          <button type="submit" class="btn-primary">Save to My Bestiary</button>
+          <button type="button" class="btn-secondary" id="btn-cancel-create">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="view-modal" role="dialog" aria-modal="true" aria-labelledby="view-title">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2 id="view-title">Stat Block</h2>
+        <button type="button" class="btn-ghost" id="btn-close-view">Close</button>
+      </div>
+      <div id="view-stat-block"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="pc-modal" role="dialog" aria-modal="true" aria-labelledby="pc-modal-title">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2 id="pc-modal-title">Add Character</h2>
+        <button type="button" class="btn-ghost" id="btn-close-pc">Close</button>
+      </div>
+      <form id="pc-form" class="form-grid" autocomplete="off">
+        <input type="hidden" id="pc-edit-id" value="" />
+
+        <div class="form-section-title">Identity</div>
+        <div class="field">
+          <label for="pc-name">Character Name</label>
+          <input type="text" id="pc-name" required maxlength="60" placeholder="Lyra Nightwind" />
+        </div>
+        <div class="field">
+          <label for="pc-player">Player Name</label>
+          <input type="text" id="pc-player" maxlength="60" placeholder="Optional" />
+        </div>
+        <div class="field">
+          <label for="pc-level">Level</label>
+          <input type="number" id="pc-level" min="1" max="20" value="1" />
+        </div>
+        <div class="field">
+          <label for="pc-race">Race / Species</label>
+          <input type="text" id="pc-race" placeholder="Elf (High)" />
+        </div>
+        <div class="field">
+          <label for="pc-class">Class</label>
+          <input type="text" id="pc-class" placeholder="Wizard" />
+        </div>
+        <div class="field">
+          <label for="pc-subclass">Subclass</label>
+          <input type="text" id="pc-subclass" placeholder="School of Evocation" />
+        </div>
+        <div class="field">
+          <label for="pc-background">Background</label>
+          <input type="text" id="pc-background" placeholder="Sage" />
+        </div>
+        <div class="field">
+          <label for="pc-alignment">Alignment</label>
+          <input type="text" id="pc-alignment" placeholder="Chaotic Good" />
+        </div>
+        <div class="field">
+          <label for="pc-xp">Experience Points</label>
+          <input type="number" id="pc-xp" min="0" value="0" />
+        </div>
+
+        <div class="form-section-title">Combat Stats</div>
+        <div class="field">
+          <label for="pc-ac">Armor Class</label>
+          <input type="number" id="pc-ac" min="1" max="40" value="12" />
+        </div>
+        <div class="field">
+          <label for="pc-init">Initiative Mod</label>
+          <input type="number" id="pc-init" value="0" step="1" />
+          <span class="hint">Defaults to DEX mod if blank on save</span>
+        </div>
+        <div class="field">
+          <label for="pc-speed">Speed</label>
+          <input type="text" id="pc-speed" value="30 ft." />
+        </div>
+        <div class="field">
+          <label for="pc-hp-max">Hit Point Maximum</label>
+          <input type="number" id="pc-hp-max" min="1" max="9999" value="8" />
+        </div>
+        <div class="field">
+          <label for="pc-hp-current">Current HP</label>
+          <input type="number" id="pc-hp-current" min="0" max="9999" value="8" />
+        </div>
+        <div class="field">
+          <label for="pc-hp-temp">Temporary HP</label>
+          <input type="number" id="pc-hp-temp" min="0" max="9999" value="0" />
+        </div>
+        <div class="field">
+          <label for="pc-hit-dice">Hit Dice</label>
+          <input type="text" id="pc-hit-dice" placeholder="1d6" value="1d8" />
+        </div>
+        <div class="field">
+          <label for="pc-prof-bonus">Proficiency Bonus</label>
+          <input type="number" id="pc-prof-bonus" value="2" step="1" />
+        </div>
+        <div class="field checkbox-row">
+          <input type="checkbox" id="pc-inspiration" />
+          <label for="pc-inspiration">Inspiration</label>
+        </div>
+
+        <div class="form-section-title">Ability Scores</div>
+        <div class="field">
+          <label for="pc-str">STR</label>
+          <input type="number" id="pc-str" min="1" max="30" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-dex">DEX</label>
+          <input type="number" id="pc-dex" min="1" max="30" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-con">CON</label>
+          <input type="number" id="pc-con" min="1" max="30" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-int">INT</label>
+          <input type="number" id="pc-int" min="1" max="30" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-wis">WIS</label>
+          <input type="number" id="pc-wis" min="1" max="30" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-cha">CHA</label>
+          <input type="number" id="pc-cha" min="1" max="30" value="10" />
+        </div>
+
+        <div class="form-section-title">Saves, Skills &amp; Senses</div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-saves">Saving Throws</label>
+          <textarea id="pc-saves" placeholder="Dexterity +5, Wisdom +3&#10;Mark proficient saves and bonuses."></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-skills">Skills</label>
+          <textarea id="pc-skills" placeholder="Acrobatics +5, Arcana +7, Stealth +5&#10;List trained skills and bonuses."></textarea>
+        </div>
+        <div class="field">
+          <label for="pc-passive-per">Passive Perception</label>
+          <input type="number" id="pc-passive-per" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-passive-ins">Passive Insight</label>
+          <input type="number" id="pc-passive-ins" value="10" />
+        </div>
+        <div class="field">
+          <label for="pc-passive-inv">Passive Investigation</label>
+          <input type="number" id="pc-passive-inv" value="10" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-other-profs">Other Proficiencies &amp; Languages</label>
+          <textarea id="pc-other-profs" placeholder="Light armor, simple weapons; Common, Elvish, Draconic"></textarea>
+        </div>
+
+        <div class="form-section-title">Attacks, Features &amp; Magic</div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-attacks">Attacks &amp; Spellcasting</label>
+          <textarea id="pc-attacks" placeholder="Fire Bolt +5, 1d10 fire&#10;Quarterstaff +2, 1d6 bludgeoning"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-features">Features &amp; Traits / Abilities</label>
+          <textarea id="pc-features" placeholder="Arcane Recovery: Once per day when you finish a short rest…&#10;Fey Ancestry: Advantage on saves against being charmed…"></textarea>
+          <span class="hint">Free-text block for class features, racial traits, feats, etc.</span>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-spells">Spells</label>
+          <textarea id="pc-spells" placeholder="Cantrips: Fire Bolt, Mage Hand, Prestidigitation&#10;1st: Mage Armor, Shield, Magic Missile"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-spell-slots">Spell Slots</label>
+          <textarea id="pc-spell-slots" placeholder="1st: 2/2&#10;2nd: 0/0"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-equipment">Equipment</label>
+          <textarea id="pc-equipment" placeholder="Spellbook, component pouch, explorer's pack, dagger ×2"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-magic-items">Magic Items</label>
+          <textarea id="pc-magic-items" placeholder="Cloak of Protection: +1 to AC and saving throws while worn (requires attunement).&#10;Wand of Magic Missiles: …"></textarea>
+          <span class="hint">Free-text descriptions. Use charge trackers below for limited-use items.</span>
+        </div>
+
+        <div class="form-section-title">Charge Trackers</div>
+        <div class="charge-list" id="pc-charge-list"></div>
+        <div class="btn-row" style="grid-column: 1 / -1; margin-top: 0;">
+          <button type="button" class="btn-ghost" id="btn-add-charge">+ Add Charge Tracker</button>
+        </div>
+
+        <div class="form-section-title">Personality &amp; Notes</div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-traits">Personality Traits</label>
+          <textarea id="pc-traits"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-ideals">Ideals</label>
+          <textarea id="pc-ideals"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-bonds">Bonds</label>
+          <textarea id="pc-bonds"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-flaws">Flaws</label>
+          <textarea id="pc-flaws"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-appearance">Appearance</label>
+          <textarea id="pc-appearance"></textarea>
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-backstory">Backstory / Allies &amp; Organizations</label>
+          <textarea id="pc-backstory"></textarea>
+        </div>
+        <div class="field">
+          <label for="pc-cp">CP</label>
+          <input type="number" id="pc-cp" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="pc-sp">SP</label>
+          <input type="number" id="pc-sp" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="pc-ep">EP</label>
+          <input type="number" id="pc-ep" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="pc-gp">GP</label>
+          <input type="number" id="pc-gp" min="0" value="0" />
+        </div>
+        <div class="field">
+          <label for="pc-pp">PP</label>
+          <input type="number" id="pc-pp" min="0" value="0" />
+        </div>
+        <div class="field" style="grid-column: 1 / -1;">
+          <label for="pc-notes">Additional Notes</label>
+          <textarea id="pc-notes"></textarea>
+        </div>
+
+        <div class="btn-row" style="grid-column: 1 / -1;">
+          <button type="submit" class="btn-primary" id="pc-save-btn">Save Character</button>
+          <button type="button" class="btn-secondary" id="btn-cancel-pc">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var OPEN5E = "https://api.open5e.com/v1/monsters/";
+      var STORAGE_KEY = "dnd-initiative-custom-monsters";
+      var STORAGE_KEY_PC = "dnd-initiative-player-characters";
+      var STORAGE_KEY_ENCOUNTER = "dnd-initiative-last-encounter";
+      var STORAGE_KEY_NAMED_ENCOUNTERS = "dnd-initiative-named-encounters";
+      var ENCOUNTER_SCHEMA_VERSION = 1;
+      var DAMAGE_TYPES = [
+        "slashing",
+        "piercing",
+        "bludgeoning",
+        "fire",
+        "cold",
+        "lightning",
+        "thunder",
+        "acid",
+        "poison",
+        "necrotic",
+        "radiant",
+        "force",
+        "psychic",
+        "other",
+      ];
+      var QUICK_HP = [-5, -10, 5, 10];
+
+      /** @type {any[]} */
+      var combatants = [];
+      var currentIndex = -1;
+      var idCounter = 0;
+      var logIdCounter = 0;
+      /** @type {any[]} */
+      var damageLog = [];
+      /** @type {Record<string, { amount: string, type: string }>} */
+      var hpDraft = {};
+      var preferredDamageSource = "";
+      /** @type {any|null} */
+      var selectedMonster = null;
+      /** @type {any|null} */
+      var selectedPc = null;
+      var searchTimer = null;
+      var searchSeq = 0;
+      var searchActiveIndex = -1;
+      var chargeRowCounter = 0;
+      /** @type {Record<string, number>} */
+      var hpFlashTimers = {};
+      var damageTrackerWasWide = null;
+      var lastRosterTab = "party";
+      var encounterSaveTimer = null;
+      var restoringEncounter = false;
+
+      var btnDeletePc = document.getElementById("btn-delete-pc");
+      var btnDeleteMonster = document.getElementById("btn-delete-monster");
+      var encounterSelect = document.getElementById("encounter-select");
+      var btnEncounterSaveAs = document.getElementById("btn-encounter-save-as");
+      var btnEncounterLoad = document.getElementById("btn-encounter-load");
+      var btnEncounterDelete = document.getElementById("btn-encounter-delete");
+
+      var form = document.getElementById("add-form");
+      var nameInput = document.getElementById("name");
+      var modInput = document.getElementById("modifier");
+      var totalInput = document.getElementById("total");
+      var listEl = document.getElementById("initiative-list");
+      var turnBadge = document.getElementById("turn-badge");
+      var btnNext = document.getElementById("btn-next");
+      var btnClear = document.getElementById("btn-clear");
+      var toastEl = document.getElementById("toast");
+
+      var monsterSearch = document.getElementById("monster-search");
+      var searchResults = document.getElementById("search-results");
+      var searchStatus = document.getElementById("search-status");
+      var monsterQty = document.getElementById("monster-qty");
+      var btnRollAdd = document.getElementById("btn-roll-add");
+      var selectedStatBlock = document.getElementById("selected-stat-block");
+
+      var createModal = document.getElementById("create-modal");
+      var createForm = document.getElementById("create-form");
+      var viewModal = document.getElementById("view-modal");
+      var viewStatBlock = document.getElementById("view-stat-block");
+
+      var pcListEl = document.getElementById("pc-list");
+      var selectedPcSheet = document.getElementById("selected-pc-sheet");
+      var btnCreatePc = document.getElementById("btn-create-pc");
+      var btnEditPc = document.getElementById("btn-edit-pc");
+      var btnAddPc = document.getElementById("btn-add-pc");
+      var pcInitTotal = document.getElementById("pc-init-total");
+      var pcModal = document.getElementById("pc-modal");
+      var pcForm = document.getElementById("pc-form");
+      var pcChargeList = document.getElementById("pc-charge-list");
+      var damageSourceSelect = document.getElementById("damage-source");
+      var damageTotalsEl = document.getElementById("damage-totals");
+      var damageLogEl = document.getElementById("damage-log");
+      var damageTrackerCollapse = document.getElementById("damage-tracker-collapse");
+      var orderPanel = document.querySelector('[aria-labelledby="order-heading"]');
+
+      function rollD20() {
+        return Math.floor(Math.random() * 20) + 1;
+      }
+
+      function abilityMod(score) {
+        var n = parseInt(score, 10);
+        if (!Number.isFinite(n)) return 0;
+        return Math.floor((n - 10) / 2);
+      }
+
+      function formatMod(n) {
+        return n >= 0 ? "+" + n : String(n);
+      }
+
+      function parseMod(value) {
+        var n = parseInt(value, 10);
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function escapeHtml(str) {
+        return String(str == null ? "" : str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeAttr(str) {
+        return escapeHtml(str).replace(/'/g, "&#39;");
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(function () {
+          toastEl.classList.remove("show");
+        }, 2400);
+      }
+
+      function isNarrowDamageTracker() {
+        if (orderPanel) return orderPanel.clientWidth < 720;
+        return window.matchMedia("(max-width: 640px)").matches;
+      }
+
+      function syncDamageTrackerCollapse() {
+        if (!damageTrackerCollapse) return;
+        var narrow = isNarrowDamageTracker();
+        damageTrackerCollapse.classList.toggle("is-mobile", narrow);
+        if (!narrow) {
+          damageTrackerCollapse.setAttribute("open", "");
+        } else if (damageTrackerWasWide === true || damageTrackerWasWide === null) {
+          damageTrackerCollapse.removeAttribute("open");
+        }
+        damageTrackerWasWide = !narrow;
+      }
+
+      function flashHpFeedback(targetId, kind) {
+        if (hpFlashTimers[targetId]) {
+          clearTimeout(hpFlashTimers[targetId]);
+          delete hpFlashTimers[targetId];
+        }
+        var row = listEl.querySelector('.combatant[data-id="' + targetId + '"]');
+        if (!row) return;
+        var cls = kind === "heal" ? "hp-flash-heal" : "hp-flash-damage";
+        row.classList.remove("hp-flash-damage", "hp-flash-heal");
+        void row.offsetWidth;
+        row.classList.add(cls);
+        hpFlashTimers[targetId] = window.setTimeout(function () {
+          var current = listEl.querySelector('.combatant[data-id="' + targetId + '"]');
+          if (current) current.classList.remove(cls);
+          delete hpFlashTimers[targetId];
+        }, 600);
+      }
+
+      function damageTrackerZeroRow() {
+        return '<li><span>—</span><span class="amt">0</span></li>';
+      }
+
+      function getVisibleSearchItems() {
+        return Array.prototype.slice.call(searchResults.querySelectorAll(".search-item"));
+      }
+
+      function updateSearchHighlight(moveFocus) {
+        var items = getVisibleSearchItems();
+        items.forEach(function (btn, i) {
+          var active = i === searchActiveIndex;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+          if (active) {
+            if (moveFocus) btn.focus({ preventScroll: true });
+            btn.scrollIntoView({ block: "nearest" });
+          }
+        });
+        if (searchActiveIndex >= 0 && items[searchActiveIndex]) {
+          monsterSearch.setAttribute("aria-activedescendant", items[searchActiveIndex].id);
+        } else {
+          monsterSearch.removeAttribute("aria-activedescendant");
+        }
+      }
+
+      function resetSearchHighlight() {
+        searchActiveIndex = -1;
+        monsterSearch.removeAttribute("aria-activedescendant");
+        getVisibleSearchItems().forEach(function (btn) {
+          btn.classList.remove("is-active");
+          btn.setAttribute("aria-selected", "false");
+        });
+      }
+
+      function loadCustomMonsters() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          var list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveCustomMonsters(list) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      }
+
+      function loadPlayerCharacters() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY_PC);
+          var list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function savePlayerCharacters(list) {
+        localStorage.setItem(STORAGE_KEY_PC, JSON.stringify(list));
+      }
+
+      function loadNamedEncounters() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY_NAMED_ENCOUNTERS);
+          var list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveNamedEncounters(list) {
+        localStorage.setItem(STORAGE_KEY_NAMED_ENCOUNTERS, JSON.stringify(list));
+      }
+
+      function buildEncounterSnapshot() {
+        return {
+          schemaVersion: ENCOUNTER_SCHEMA_VERSION,
+          combatants: combatants,
+          currentIndex: currentIndex,
+          damageLog: damageLog,
+          preferredDamageSource: preferredDamageSource,
+          idCounter: idCounter,
+          logIdCounter: logIdCounter,
+          savedAt: Date.now(),
+        };
+      }
+
+      function applyEncounterSnapshot(data) {
+        if (!data || data.schemaVersion !== ENCOUNTER_SCHEMA_VERSION || !Array.isArray(data.combatants)) {
+          return false;
+        }
+        combatants = data.combatants;
+        currentIndex = Number.isFinite(data.currentIndex) ? data.currentIndex : -1;
+        damageLog = Array.isArray(data.damageLog) ? data.damageLog : [];
+        preferredDamageSource = data.preferredDamageSource || "";
+        idCounter = Number.isFinite(data.idCounter) ? data.idCounter : combatants.length;
+        logIdCounter = Number.isFinite(data.logIdCounter) ? data.logIdCounter : damageLog.length;
+        hpDraft = {};
+        return true;
+      }
+
+      function scheduleEncounterAutosave() {
+        if (restoringEncounter) return;
+        clearTimeout(encounterSaveTimer);
+        encounterSaveTimer = setTimeout(function () {
+          try {
+            localStorage.setItem(STORAGE_KEY_ENCOUNTER, JSON.stringify(buildEncounterSnapshot()));
+          } catch (e) {
+            /* ignore quota errors */
+          }
+        }, 200);
+      }
+
+      function loadLastEncounter() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY_ENCOUNTER);
+          if (!raw) return false;
+          var data = JSON.parse(raw);
+          restoringEncounter = true;
+          var ok = applyEncounterSnapshot(data);
+          restoringEncounter = false;
+          return ok;
+        } catch (e) {
+          restoringEncounter = false;
+          return false;
+        }
+      }
+
+      function refreshEncounterSelect() {
+        if (!encounterSelect) return;
+        var selected = encounterSelect.value;
+        var named = loadNamedEncounters().slice().sort(function (a, b) {
+          return a.name.localeCompare(b.name);
+        });
+        encounterSelect.innerHTML =
+          '<option value="">— Named encounters —</option>' +
+          named
+            .map(function (entry) {
+              return (
+                '<option value="' + escapeAttr(entry.id) + '">' +
+                escapeHtml(entry.name) +
+                "</option>"
+              );
+            })
+            .join("");
+        if (selected && named.some(function (e) { return e.id === selected; })) {
+          encounterSelect.value = selected;
+        }
+        var hasSelection = !!encounterSelect.value;
+        btnEncounterLoad.disabled = !hasSelection;
+        btnEncounterDelete.disabled = !hasSelection;
+      }
+
+      function syncCombatantToRoster(combatant) {
+        if (combatant.pc && combatant.pc.id) {
+          var pcList = loadPlayerCharacters();
+          var pcIdx = pcList.findIndex(function (p) { return p.id === combatant.pc.id; });
+          if (pcIdx >= 0) {
+            if (combatant.currentHp != null) pcList[pcIdx].currentHp = combatant.currentHp;
+            if (combatant.maxHp != null) pcList[pcIdx].maxHp = combatant.maxHp;
+            if (combatant.pc.charges) {
+              pcList[pcIdx].charges = JSON.parse(JSON.stringify(combatant.pc.charges));
+            }
+            savePlayerCharacters(pcList);
+            if (selectedPc && selectedPc.id === combatant.pc.id) {
+              selectedPc = normalizePc(pcList[pcIdx]);
+              selectedPcSheet.innerHTML = renderPcDetailHtml(selectedPc);
+              selectedPcSheet.classList.add("visible");
+            }
+          }
+          return;
+        }
+
+        if (combatant.stats && combatant.stats.isCustom && combatant.stats.id) {
+          var monsterList = loadCustomMonsters();
+          var mIdx = monsterList.findIndex(function (m) { return m.id === combatant.stats.id; });
+          if (mIdx >= 0) {
+            if (combatant.currentHp != null) monsterList[mIdx].currentHp = combatant.currentHp;
+            if (combatant.maxHp != null) monsterList[mIdx].hit_points = combatant.maxHp;
+            saveCustomMonsters(monsterList);
+            if (selectedMonster && selectedMonster.isCustom && selectedMonster.id === combatant.stats.id) {
+              selectedMonster = normalizeMonster(monsterList[mIdx], "Custom");
+              selectedStatBlock.innerHTML = renderMonsterDetailHtml(selectedMonster);
+              selectedStatBlock.classList.add("visible");
+              btnDeleteMonster.disabled = false;
+            }
+          }
+        }
+      }
+
+      function deletePcById(id) {
+        var list = loadPlayerCharacters();
+        var pc = list.find(function (p) { return p.id === id; });
+        if (!pc) return;
+        if (
+          !confirm(
+            'Delete "' +
+              pc.name +
+              '" from your character compendium? This cannot be undone.\n\nCharacters already in combat are not removed.'
+          )
+        ) {
+          return;
+        }
+        savePlayerCharacters(list.filter(function (p) { return p.id !== id; }));
+        if (selectedPc && selectedPc.id === id) {
+          selectedPc = null;
+          selectedPcSheet.innerHTML = "";
+          selectedPcSheet.classList.remove("visible");
+          btnAddPc.disabled = true;
+          btnEditPc.disabled = true;
+          btnDeletePc.disabled = true;
+        }
+        renderPcList();
+        showToast(pc.name + " removed from compendium.");
+      }
+
+      function deleteCustomMonsterById(id) {
+        var list = loadCustomMonsters();
+        var monster = list.find(function (m) { return m.id === id; });
+        if (!monster) return;
+        if (
+          !confirm(
+            'Delete "' +
+              monster.name +
+              '" from your bestiary? This cannot be undone.\n\nMonsters already in combat are not removed.'
+          )
+        ) {
+          return;
+        }
+        saveCustomMonsters(list.filter(function (m) { return m.id !== id; }));
+        if (selectedMonster && selectedMonster.isCustom && selectedMonster.id === id) {
+          selectedMonster = null;
+          selectedStatBlock.innerHTML = "";
+          selectedStatBlock.classList.remove("visible");
+          btnRollAdd.disabled = true;
+          btnDeleteMonster.disabled = true;
+          monsterSearch.value = "";
+          searchStatus.textContent = "Search Open5e / SRD, or your custom creatures.";
+        }
+        showToast(monster.name + " removed from bestiary.");
+      }
+
+      function switchRosterTab(tabName) {
+        var tablist = document.querySelector(".roster-tabs");
+        if (!tablist) return;
+        lastRosterTab = tabName || "party";
+        var tab = tablist.querySelector('[data-roster-tab="' + lastRosterTab + '"]');
+        if (!tab) {
+          tab = tablist.querySelector('[data-roster-tab="party"]');
+          lastRosterTab = "party";
+        }
+        if (!tab) return;
+        var paneId = tab.getAttribute("aria-controls");
+        tablist.querySelectorAll('[role="tab"]').forEach(function (t) {
+          var active = t === tab;
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", active ? "true" : "false");
+          t.tabIndex = active ? 0 : -1;
+        });
+        document.querySelectorAll(".roster-pane").forEach(function (pane) {
+          var active = pane.id === paneId;
+          pane.classList.toggle("is-active", active);
+          pane.hidden = !active;
+        });
+      }
+
+      function val(id) {
+        var el = document.getElementById(id);
+        return el ? el.value : "";
+      }
+
+      function setVal(id, value) {
+        var el = document.getElementById(id);
+        if (el) el.value = value == null ? "" : String(value);
+      }
+
+      function numVal(id, fallback) {
+        var n = parseInt(val(id), 10);
+        return Number.isFinite(n) ? n : fallback;
+      }
+
+      function parseAbilityLines(text) {
+        return String(text || "")
+          .split("\n")
+          .map(function (line) { return line.trim(); })
+          .filter(Boolean)
+          .map(function (line) {
+            var idx = line.indexOf(":");
+            if (idx === -1) return { name: line, desc: "" };
+            return {
+              name: line.slice(0, idx).trim(),
+              desc: line.slice(idx + 1).trim(),
+            };
+          });
+      }
+
+      function formatSpeed(speed) {
+        if (!speed) return "—";
+        if (typeof speed === "string") return speed;
+        return Object.keys(speed)
+          .map(function (k) {
+            return k === "walk" ? speed[k] + " ft." : k + " " + speed[k] + " ft.";
+          })
+          .join(", ");
+      }
+
+      function formatSkills(skills) {
+        if (!skills || typeof skills !== "object") return "";
+        return Object.keys(skills)
+          .map(function (k) {
+            return k.charAt(0).toUpperCase() + k.slice(1) + " " + formatMod(skills[k]);
+          })
+          .join(", ");
+      }
+
+      function normalizeMonster(raw, sourceLabel) {
+        var dex = raw.dexterity != null ? raw.dexterity : 10;
+        return {
+          id: raw.id || raw.slug || ("custom-" + Date.now()),
+          slug: raw.slug || null,
+          name: raw.name,
+          size: raw.size || "Medium",
+          type: raw.type || "Unknown",
+          subtype: raw.subtype || "",
+          alignment: raw.alignment || "unaligned",
+          armor_class: raw.armor_class != null ? raw.armor_class : 10,
+          armor_desc: raw.armor_desc || "",
+          hit_points: raw.hit_points != null ? raw.hit_points : 10,
+          hit_dice: raw.hit_dice || "",
+          speed: raw.speed || { walk: 30 },
+          strength: raw.strength != null ? raw.strength : 10,
+          dexterity: dex,
+          constitution: raw.constitution != null ? raw.constitution : 10,
+          intelligence: raw.intelligence != null ? raw.intelligence : 10,
+          wisdom: raw.wisdom != null ? raw.wisdom : 10,
+          charisma: raw.charisma != null ? raw.charisma : 10,
+          skills: raw.skills || {},
+          damage_vulnerabilities: raw.damage_vulnerabilities || "",
+          damage_resistances: raw.damage_resistances || "",
+          damage_immunities: raw.damage_immunities || "",
+          condition_immunities: raw.condition_immunities || "",
+          senses: raw.senses || "",
+          languages: raw.languages || "",
+          challenge_rating: raw.challenge_rating != null ? String(raw.challenge_rating) : "0",
+          special_abilities: raw.special_abilities || [],
+          actions: raw.actions || [],
+          bonus_actions: raw.bonus_actions || [],
+          reactions: raw.reactions || [],
+          legendary_actions: raw.legendary_actions || [],
+          legendary_desc: raw.legendary_desc || "",
+          document_title: sourceLabel || raw.document__title || "Open5e",
+          isCustom: !!raw.isCustom,
+          currentHp: raw.currentHp != null ? raw.currentHp : null,
+          initiativeMod: abilityMod(dex),
+        };
+      }
+
+      function renderAbilityList(title, items) {
+        if (!items || !items.length) return "";
+        return (
+          '<div class="ability-block"><h4>' + escapeHtml(title) + "</h4>" +
+          items
+            .map(function (a) {
+              return (
+                '<div class="ability-entry"><span class="aname">' +
+                escapeHtml(a.name) +
+                ".</span> " +
+                escapeHtml(a.desc || "") +
+                "</div>"
+              );
+            })
+            .join("") +
+          "</div>"
+        );
+      }
+
+      function renderStatBlockHtml(m) {
+        var typeLine =
+          m.size + " " + m.type +
+          (m.subtype ? " (" + m.subtype + ")" : "") +
+          ", " + m.alignment;
+
+        return (
+          "<h3>" + escapeHtml(m.name) + "</h3>" +
+          '<div class="subtitle">' + escapeHtml(typeLine) + "</div>" +
+          '<div class="source">' + escapeHtml(m.document_title) + (m.isCustom ? " · Custom" : "") + "</div>" +
+          '<hr class="stat-rule" />' +
+          '<div class="stat-grid">' +
+            '<div class="stat-pill"><span class="lbl">AC</span><span class="val">' + escapeHtml(String(m.armor_class)) + "</span></div>" +
+            '<div class="stat-pill"><span class="lbl">HP</span><span class="val">' + escapeHtml(monsterHpDisplay(m)) + "</span></div>" +
+            '<div class="stat-pill"><span class="lbl">CR</span><span class="val">' + escapeHtml(String(m.challenge_rating)) + "</span></div>" +
+          "</div>" +
+          renderStatBlockBodyHtml(m)
+        );
+      }
+
+      function renderActionsPreview(title, items, limit) {
+        if (!items || !items.length) return "";
+        limit = limit || 2;
+        return (
+          '<div class="summary-actions"><h4>' + escapeHtml(title) + "</h4>" +
+          items
+            .slice(0, limit)
+            .map(function (a) {
+              var desc = a.desc || "";
+              var shortDesc = desc.length > 140 ? desc.slice(0, 140) + "…" : desc;
+              return (
+                '<div class="summary-action"><span class="aname">' +
+                escapeHtml(a.name) +
+                ".</span> " +
+                escapeHtml(shortDesc) +
+                "</div>"
+              );
+            })
+            .join("") +
+          "</div>"
+        );
+      }
+
+      function monsterHpDisplay(m) {
+        var maxHp = m.hit_points != null ? m.hit_points : 10;
+        var cur = m.currentHp != null ? m.currentHp : maxHp;
+        return cur + "/" + maxHp;
+      }
+
+      function renderMonsterSummaryHtml(m) {
+        var typeLine =
+          m.size + " " + m.type +
+          (m.subtype ? " (" + m.subtype + ")" : "") +
+          ", " + m.alignment;
+
+        return (
+          '<div class="roster-summary">' +
+            "<h3>" + escapeHtml(m.name) + "</h3>" +
+            '<div class="subtitle">' + escapeHtml(typeLine) + "</div>" +
+            '<div class="source">' + escapeHtml(m.document_title) + (m.isCustom ? " · Custom" : "") + "</div>" +
+            '<div class="stat-grid">' +
+              '<div class="stat-pill"><span class="lbl">AC</span><span class="val">' + escapeHtml(String(m.armor_class)) + "</span></div>" +
+              '<div class="stat-pill"><span class="lbl">HP</span><span class="val">' + escapeHtml(monsterHpDisplay(m)) + "</span></div>" +
+              '<div class="stat-pill"><span class="lbl">CR</span><span class="val">' + escapeHtml(String(m.challenge_rating)) + "</span></div>" +
+              '<div class="stat-pill"><span class="lbl">Init</span><span class="val">' + formatMod(m.initiativeMod) + "</span></div>" +
+            "</div>" +
+            renderActionsPreview("Primary Actions", m.actions, 2) +
+          "</div>"
+        );
+      }
+
+      function renderStatBlockBodyHtml(m) {
+        var acText = String(m.armor_class) + (m.armor_desc ? " (" + m.armor_desc + ")" : "");
+        var hpText = monsterHpDisplay(m) + (m.hit_dice ? " (" + m.hit_dice + ")" : "");
+        var skills = formatSkills(m.skills);
+
+        function ab(score) {
+          return formatMod(abilityMod(score));
+        }
+
+        return (
+          '<div class="stat-line"><strong>Armor Class</strong> ' + escapeHtml(acText) + "</div>" +
+          '<div class="stat-line"><strong>Hit Points</strong> ' + escapeHtml(hpText) + "</div>" +
+          '<div class="stat-line"><strong>Speed</strong> ' + escapeHtml(formatSpeed(m.speed)) + "</div>" +
+          '<div class="ability-row">' +
+            ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
+              .map(function (key) {
+                var label = key.slice(0, 3).toUpperCase();
+                var score = m[key];
+                return (
+                  '<div class="ability"><div class="ab">' + label + "</div>" +
+                  '<div class="score">' + score + "</div>" +
+                  '<div class="mod">' + ab(score) + "</div></div>"
+                );
+              })
+              .join("") +
+          "</div>" +
+          (skills ? '<div class="stat-line"><strong>Skills</strong> ' + escapeHtml(skills) + "</div>" : "") +
+          (m.damage_vulnerabilities ? '<div class="stat-line"><strong>Damage Vulnerabilities</strong> ' + escapeHtml(m.damage_vulnerabilities) + "</div>" : "") +
+          (m.damage_resistances ? '<div class="stat-line"><strong>Damage Resistances</strong> ' + escapeHtml(m.damage_resistances) + "</div>" : "") +
+          (m.damage_immunities ? '<div class="stat-line"><strong>Damage Immunities</strong> ' + escapeHtml(m.damage_immunities) + "</div>" : "") +
+          (m.condition_immunities ? '<div class="stat-line"><strong>Condition Immunities</strong> ' + escapeHtml(m.condition_immunities) + "</div>" : "") +
+          '<div class="stat-line"><strong>Senses</strong> ' + escapeHtml(m.senses || "—") + "</div>" +
+          '<div class="stat-line"><strong>Languages</strong> ' + escapeHtml(m.languages || "—") + "</div>" +
+          '<div class="stat-line"><strong>Challenge</strong> ' + escapeHtml(String(m.challenge_rating)) + "</div>" +
+          '<div class="stat-line"><strong>Initiative</strong> ' + formatMod(m.initiativeMod) + " (DEX)</div>" +
+          '<hr class="stat-rule" />' +
+          renderAbilityList("Traits", m.special_abilities) +
+          renderAbilityList("Actions", m.actions) +
+          renderAbilityList("Bonus Actions", m.bonus_actions) +
+          renderAbilityList("Reactions", m.reactions) +
+          (m.legendary_desc ? '<div class="stat-line" style="margin-top:0.75rem;">' + escapeHtml(m.legendary_desc) + "</div>" : "") +
+          renderAbilityList("Legendary Actions", m.legendary_actions)
+        );
+      }
+
+      function renderMonsterDetailHtml(m) {
+        return (
+          renderMonsterSummaryHtml(m) +
+          '<details class="sheet-details"><summary>Full stat block</summary>' +
+          '<div class="sheet-full"><hr class="stat-rule" />' + renderStatBlockBodyHtml(m) + "</div></details>"
+        );
+      }
+
+      function emptyPc() {
+        return {
+          id: "",
+          name: "",
+          playerName: "",
+          level: 1,
+          race: "",
+          className: "",
+          subclass: "",
+          background: "",
+          alignment: "",
+          xp: 0,
+          armorClass: 12,
+          initiativeMod: 0,
+          speed: "30 ft.",
+          maxHp: 8,
+          currentHp: 8,
+          tempHp: 0,
+          hitDice: "1d8",
+          proficiencyBonus: 2,
+          inspiration: false,
+          strength: 10,
+          dexterity: 10,
+          constitution: 10,
+          intelligence: 10,
+          wisdom: 10,
+          charisma: 10,
+          savingThrows: "",
+          skills: "",
+          passivePerception: 10,
+          passiveInsight: 10,
+          passiveInvestigation: 10,
+          otherProficiencies: "",
+          attacks: "",
+          features: "",
+          spells: "",
+          spellSlots: "",
+          equipment: "",
+          magicItems: "",
+          charges: [],
+          personalityTraits: "",
+          ideals: "",
+          bonds: "",
+          flaws: "",
+          appearance: "",
+          backstory: "",
+          cp: 0,
+          sp: 0,
+          ep: 0,
+          gp: 0,
+          pp: 0,
+          notes: "",
+        };
+      }
+
+      function normalizePc(raw) {
+        var base = emptyPc();
+        var pc = Object.assign(base, raw || {});
+        pc.charges = Array.isArray(pc.charges)
+          ? pc.charges.map(function (c) {
+              return {
+                id: c.id || ("ch-" + (++chargeRowCounter)),
+                name: c.name || "Item",
+                current: Number.isFinite(c.current) ? c.current : 0,
+                max: Number.isFinite(c.max) ? c.max : 0,
+              };
+            })
+          : [];
+        if (!Number.isFinite(pc.initiativeMod)) {
+          pc.initiativeMod = abilityMod(pc.dexterity);
+        }
+        return pc;
+      }
+
+      function renderTextBlock(title, text) {
+        if (!text || !String(text).trim()) return "";
+        return (
+          '<div class="ability-block"><h4>' + escapeHtml(title) + "</h4>" +
+          '<pre class="sheet-pre">' + escapeHtml(text) + "</pre></div>"
+        );
+      }
+
+      function renderChargesHtml(charges, combatantId) {
+        if (!charges || !charges.length) return "";
+        return (
+          '<div class="ability-block"><h4>Charge Trackers</h4><div class="charge-trackers">' +
+          charges
+            .map(function (c, i) {
+              var controls = combatantId
+                ? '<div class="charge-controls">' +
+                    '<button type="button" data-charge-combatant="' + combatantId + '" data-charge-idx="' + i + '" data-delta="-1" title="Use one charge">−</button>' +
+                    "<span>" + c.current + " / " + c.max + "</span>" +
+                    '<button type="button" data-charge-combatant="' + combatantId + '" data-charge-idx="' + i + '" data-delta="1" title="Restore one charge">+</button>' +
+                  "</div>"
+                : "<span>" + c.current + " / " + c.max + "</span>";
+              return (
+                '<div class="charge-tracker"><span>' + escapeHtml(c.name) + "</span>" + controls + "</div>"
+              );
+            })
+            .join("") +
+          "</div></div>"
+        );
+      }
+
+      function renderPcSheetHtml(pc, options) {
+        options = options || {};
+        var subtitle = [
+          pc.race,
+          [pc.className, pc.subclass].filter(Boolean).join(" — "),
+          pc.level ? "Level " + pc.level : "",
+          pc.alignment,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+
+        return (
+          "<h3>" + escapeHtml(pc.name) + "</h3>" +
+          (pc.playerName ? '<div class="subtitle">Player: ' + escapeHtml(pc.playerName) + "</div>" : "") +
+          '<div class="subtitle">' + escapeHtml(subtitle || "Player character") + "</div>" +
+          '<div class="source">Player Character Compendium' +
+            (pc.inspiration ? " · Inspiration" : "") +
+            (pc.background ? " · " + escapeHtml(pc.background) : "") +
+          "</div>" +
+          '<hr class="stat-rule" />' +
+          '<div class="stat-grid">' +
+            '<div class="stat-pill"><span class="lbl">AC</span><span class="val">' + escapeHtml(String(pc.armorClass)) + "</span></div>" +
+            '<div class="stat-pill"><span class="lbl">HP</span><span class="val">' + escapeHtml(String(pc.currentHp)) + "/" + escapeHtml(String(pc.maxHp)) + "</span></div>" +
+            '<div class="stat-pill"><span class="lbl">Init</span><span class="val">' + formatMod(pc.initiativeMod) + "</span></div>" +
+          "</div>" +
+          renderPcSheetBodyHtml(pc, options)
+        );
+      }
+
+      function renderPcSummaryHtml(pc) {
+        var subtitle = [
+          pc.race,
+          [pc.className, pc.subclass].filter(Boolean).join(" — "),
+          pc.level ? "Level " + pc.level : "",
+          pc.alignment,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+
+        var attacksPreview = "";
+        if (pc.attacks && String(pc.attacks).trim()) {
+          var firstAttackLine = String(pc.attacks).trim().split("\n").filter(Boolean)[0] || "";
+          if (firstAttackLine) {
+            attacksPreview =
+              '<div class="summary-actions"><h4>Primary Actions</h4>' +
+              '<div class="summary-action">' + escapeHtml(firstAttackLine.slice(0, 160)) +
+              (firstAttackLine.length > 160 ? "…" : "") +
+              "</div></div>";
+          }
+        }
+
+        return (
+          '<div class="roster-summary">' +
+            "<h3>" + escapeHtml(pc.name) + "</h3>" +
+            (pc.playerName ? '<div class="subtitle">Player: ' + escapeHtml(pc.playerName) + "</div>" : "") +
+            '<div class="subtitle">' + escapeHtml(subtitle || "Player character") + "</div>" +
+            '<div class="source">Player Character Compendium' +
+              (pc.inspiration ? " · Inspiration" : "") +
+              (pc.background ? " · " + escapeHtml(pc.background) : "") +
+            "</div>" +
+            '<div class="stat-grid">' +
+              '<div class="stat-pill"><span class="lbl">AC</span><span class="val">' + escapeHtml(String(pc.armorClass)) + "</span></div>" +
+              '<div class="stat-pill"><span class="lbl">HP</span><span class="val">' + escapeHtml(String(pc.currentHp)) + "/" + escapeHtml(String(pc.maxHp)) + "</span></div>" +
+              '<div class="stat-pill"><span class="lbl">Init</span><span class="val">' + formatMod(pc.initiativeMod) + "</span></div>" +
+            "</div>" +
+            attacksPreview +
+          "</div>"
+        );
+      }
+
+      function renderPcSheetBodyHtml(pc, options) {
+        options = options || {};
+        var combatantId = options.combatantId || null;
+
+        function ab(score) {
+          return formatMod(abilityMod(score));
+        }
+
+        var currency = [
+          pc.pp ? pc.pp + " PP" : "",
+          pc.gp ? pc.gp + " GP" : "",
+          pc.ep ? pc.ep + " EP" : "",
+          pc.sp ? pc.sp + " SP" : "",
+          pc.cp ? pc.cp + " CP" : "",
+        ]
+          .filter(Boolean)
+          .join(", ");
+
+        return (
+          '<div class="stat-line"><strong>Speed</strong> ' + escapeHtml(pc.speed || "—") + "</div>" +
+          '<div class="stat-line"><strong>Hit Dice</strong> ' + escapeHtml(pc.hitDice || "—") + "</div>" +
+          '<div class="stat-line"><strong>Proficiency</strong> ' + formatMod(pc.proficiencyBonus || 0) + "</div>" +
+          (pc.tempHp ? '<div class="stat-line"><strong>Temp HP</strong> ' + pc.tempHp + "</div>" : "") +
+          (pc.xp ? '<div class="stat-line"><strong>XP</strong> ' + pc.xp + "</div>" : "") +
+          '<div class="ability-row">' +
+            ["strength", "dexterity", "constitution", "intelligence", "wisdom", "charisma"]
+              .map(function (key) {
+                var label = key.slice(0, 3).toUpperCase();
+                var score = pc[key];
+                return (
+                  '<div class="ability"><div class="ab">' + label + "</div>" +
+                  '<div class="score">' + score + "</div>" +
+                  '<div class="mod">' + ab(score) + "</div></div>"
+                );
+              })
+              .join("") +
+          "</div>" +
+          '<div class="stat-line"><strong>Passive Perception</strong> ' + pc.passivePerception +
+            " · <strong>Insight</strong> " + pc.passiveInsight +
+            " · <strong>Investigation</strong> " + pc.passiveInvestigation + "</div>" +
+          renderTextBlock("Saving Throws", pc.savingThrows) +
+          renderTextBlock("Skills", pc.skills) +
+          renderTextBlock("Other Proficiencies & Languages", pc.otherProficiencies) +
+          renderTextBlock("Attacks & Spellcasting", pc.attacks) +
+          renderTextBlock("Features & Traits / Abilities", pc.features) +
+          renderTextBlock("Spells", pc.spells) +
+          renderTextBlock("Spell Slots", pc.spellSlots) +
+          renderTextBlock("Equipment", pc.equipment) +
+          renderTextBlock("Magic Items", pc.magicItems) +
+          renderChargesHtml(pc.charges, combatantId) +
+          renderTextBlock("Personality Traits", pc.personalityTraits) +
+          renderTextBlock("Ideals", pc.ideals) +
+          renderTextBlock("Bonds", pc.bonds) +
+          renderTextBlock("Flaws", pc.flaws) +
+          renderTextBlock("Appearance", pc.appearance) +
+          renderTextBlock("Backstory / Allies", pc.backstory) +
+          (currency ? '<div class="stat-line"><strong>Currency</strong> ' + escapeHtml(currency) + "</div>" : "") +
+          renderTextBlock("Notes", pc.notes)
+        );
+      }
+
+      function renderPcDetailHtml(pc, options) {
+        return (
+          renderPcSummaryHtml(pc) +
+          '<details class="sheet-details"><summary>Full sheet</summary>' +
+          '<div class="sheet-full"><hr class="stat-rule" />' + renderPcSheetBodyHtml(pc, options) + "</div></details>"
+        );
+      }
+
+      function clearChargeRows() {
+        pcChargeList.innerHTML = "";
+        chargeRowCounter = 0;
+      }
+
+      function addChargeRow(data) {
+        data = data || { name: "", current: 0, max: 0 };
+        var id = "charge-row-" + (++chargeRowCounter);
+        var row = document.createElement("div");
+        row.className = "charge-row";
+        row.dataset.chargeRow = id;
+        row.innerHTML =
+          '<div class="field"><label>Item</label><input type="text" class="charge-name" placeholder="Wand of Magic Missiles" value="' +
+            escapeAttr(data.name || "") +
+          '" /></div>' +
+          '<div class="field"><label>Current</label><input type="number" class="charge-current" min="0" value="' +
+            (Number.isFinite(data.current) ? data.current : 0) +
+          '" /></div>' +
+          '<div class="field"><label>Max</label><input type="number" class="charge-max" min="0" value="' +
+            (Number.isFinite(data.max) ? data.max : 0) +
+          '" /></div>' +
+          '<button type="button" class="btn-ghost charge-remove" aria-label="Remove tracker">Remove</button>';
+        pcChargeList.appendChild(row);
+      }
+
+      function readChargeRows() {
+        return Array.prototype.slice
+          .call(pcChargeList.querySelectorAll(".charge-row"))
+          .map(function (row) {
+            var name = (row.querySelector(".charge-name").value || "").trim();
+            var current = parseInt(row.querySelector(".charge-current").value, 10);
+            var max = parseInt(row.querySelector(".charge-max").value, 10);
+            if (!name && !current && !max) return null;
+            return {
+              id: "ch-" + Math.random().toString(36).slice(2, 9),
+              name: name || "Charges",
+              current: Number.isFinite(current) ? current : 0,
+              max: Number.isFinite(max) ? max : 0,
+            };
+          })
+          .filter(Boolean);
+      }
+
+      function readPcForm() {
+        var dex = numVal("pc-dex", 10);
+        var initRaw = val("pc-init").trim();
+        var initiativeMod =
+          initRaw === "" ? abilityMod(dex) : parseMod(initRaw);
+
+        return normalizePc({
+          id: val("pc-edit-id") || ("pc-" + Date.now() + "-" + Math.floor(Math.random() * 9999)),
+          name: val("pc-name").trim(),
+          playerName: val("pc-player").trim(),
+          level: numVal("pc-level", 1),
+          race: val("pc-race").trim(),
+          className: val("pc-class").trim(),
+          subclass: val("pc-subclass").trim(),
+          background: val("pc-background").trim(),
+          alignment: val("pc-alignment").trim(),
+          xp: numVal("pc-xp", 0),
+          armorClass: numVal("pc-ac", 10),
+          initiativeMod: initiativeMod,
+          speed: val("pc-speed").trim() || "30 ft.",
+          maxHp: numVal("pc-hp-max", 1),
+          currentHp: numVal("pc-hp-current", 0),
+          tempHp: numVal("pc-hp-temp", 0),
+          hitDice: val("pc-hit-dice").trim(),
+          proficiencyBonus: numVal("pc-prof-bonus", 2),
+          inspiration: document.getElementById("pc-inspiration").checked,
+          strength: numVal("pc-str", 10),
+          dexterity: dex,
+          constitution: numVal("pc-con", 10),
+          intelligence: numVal("pc-int", 10),
+          wisdom: numVal("pc-wis", 10),
+          charisma: numVal("pc-cha", 10),
+          savingThrows: val("pc-saves"),
+          skills: val("pc-skills"),
+          passivePerception: numVal("pc-passive-per", 10),
+          passiveInsight: numVal("pc-passive-ins", 10),
+          passiveInvestigation: numVal("pc-passive-inv", 10),
+          otherProficiencies: val("pc-other-profs"),
+          attacks: val("pc-attacks"),
+          features: val("pc-features"),
+          spells: val("pc-spells"),
+          spellSlots: val("pc-spell-slots"),
+          equipment: val("pc-equipment"),
+          magicItems: val("pc-magic-items"),
+          charges: readChargeRows(),
+          personalityTraits: val("pc-traits"),
+          ideals: val("pc-ideals"),
+          bonds: val("pc-bonds"),
+          flaws: val("pc-flaws"),
+          appearance: val("pc-appearance"),
+          backstory: val("pc-backstory"),
+          cp: numVal("pc-cp", 0),
+          sp: numVal("pc-sp", 0),
+          ep: numVal("pc-ep", 0),
+          gp: numVal("pc-gp", 0),
+          pp: numVal("pc-pp", 0),
+          notes: val("pc-notes"),
+        });
+      }
+
+      function fillPcForm(pc) {
+        pc = normalizePc(pc);
+        setVal("pc-edit-id", pc.id || "");
+        setVal("pc-name", pc.name);
+        setVal("pc-player", pc.playerName);
+        setVal("pc-level", pc.level);
+        setVal("pc-race", pc.race);
+        setVal("pc-class", pc.className);
+        setVal("pc-subclass", pc.subclass);
+        setVal("pc-background", pc.background);
+        setVal("pc-alignment", pc.alignment);
+        setVal("pc-xp", pc.xp);
+        setVal("pc-ac", pc.armorClass);
+        setVal("pc-init", pc.initiativeMod);
+        setVal("pc-speed", pc.speed);
+        setVal("pc-hp-max", pc.maxHp);
+        setVal("pc-hp-current", pc.currentHp);
+        setVal("pc-hp-temp", pc.tempHp);
+        setVal("pc-hit-dice", pc.hitDice);
+        setVal("pc-prof-bonus", pc.proficiencyBonus);
+        document.getElementById("pc-inspiration").checked = !!pc.inspiration;
+        setVal("pc-str", pc.strength);
+        setVal("pc-dex", pc.dexterity);
+        setVal("pc-con", pc.constitution);
+        setVal("pc-int", pc.intelligence);
+        setVal("pc-wis", pc.wisdom);
+        setVal("pc-cha", pc.charisma);
+        setVal("pc-saves", pc.savingThrows);
+        setVal("pc-skills", pc.skills);
+        setVal("pc-passive-per", pc.passivePerception);
+        setVal("pc-passive-ins", pc.passiveInsight);
+        setVal("pc-passive-inv", pc.passiveInvestigation);
+        setVal("pc-other-profs", pc.otherProficiencies);
+        setVal("pc-attacks", pc.attacks);
+        setVal("pc-features", pc.features);
+        setVal("pc-spells", pc.spells);
+        setVal("pc-spell-slots", pc.spellSlots);
+        setVal("pc-equipment", pc.equipment);
+        setVal("pc-magic-items", pc.magicItems);
+        setVal("pc-traits", pc.personalityTraits);
+        setVal("pc-ideals", pc.ideals);
+        setVal("pc-bonds", pc.bonds);
+        setVal("pc-flaws", pc.flaws);
+        setVal("pc-appearance", pc.appearance);
+        setVal("pc-backstory", pc.backstory);
+        setVal("pc-cp", pc.cp);
+        setVal("pc-sp", pc.sp);
+        setVal("pc-ep", pc.ep);
+        setVal("pc-gp", pc.gp);
+        setVal("pc-pp", pc.pp);
+        setVal("pc-notes", pc.notes);
+        clearChargeRows();
+        if (pc.charges.length) {
+          pc.charges.forEach(function (c) { addChargeRow(c); });
+        }
+      }
+
+      function selectPc(pc) {
+        selectedPc = normalizePc(pc);
+        selectedPcSheet.innerHTML = renderPcDetailHtml(selectedPc);
+        selectedPcSheet.classList.add("visible");
+        btnAddPc.disabled = false;
+        btnEditPc.disabled = false;
+        btnDeletePc.disabled = false;
+        renderPcList();
+      }
+
+      function renderPcList() {
+        var list = loadPlayerCharacters();
+        if (!list.length) {
+          pcListEl.innerHTML =
+            '<li class="empty-state">No player characters yet. Click Add Character to create one.</li>';
+          return;
+        }
+
+        pcListEl.innerHTML = list
+          .map(function (pc) {
+            var selected = selectedPc && selectedPc.id === pc.id;
+            var meta = [
+              pc.className,
+              pc.level ? "Lvl " + pc.level : "",
+              "AC " + pc.armorClass,
+              "HP " + pc.currentHp + "/" + pc.maxHp,
+            ]
+              .filter(Boolean)
+              .join(" · ");
+            return (
+              '<li>' +
+                '<div style="display:grid;grid-template-columns:1fr auto;gap:0.5rem;align-items:center;">' +
+                  '<button type="button" class="pc-list-item' + (selected ? " selected" : "") + '" data-select-pc="' + escapeAttr(pc.id) + '">' +
+                    '<div class="pc-name">' + escapeHtml(pc.name) + "</div>" +
+                    '<div class="pc-meta">' + escapeHtml(meta) + "</div>" +
+                  "</button>" +
+                  '<div class="pc-list-actions">' +
+                    '<button type="button" class="btn-ghost" data-edit-pc="' + escapeAttr(pc.id) + '">Edit</button>' +
+                    '<button type="button" class="btn-ghost btn-delete-list" data-delete-pc="' + escapeAttr(pc.id) + '">Delete</button>' +
+                  "</div>" +
+                "</div>" +
+              "</li>"
+            );
+          })
+          .join("");
+      }
+
+      function openPcModal(pc) {
+        if (pc) {
+          document.getElementById("pc-modal-title").textContent = "Edit Character";
+          document.getElementById("pc-save-btn").textContent = "Save Changes";
+          fillPcForm(pc);
+        } else {
+          document.getElementById("pc-modal-title").textContent = "Add Character";
+          document.getElementById("pc-save-btn").textContent = "Save Character";
+          pcForm.reset();
+          setVal("pc-edit-id", "");
+          setVal("pc-level", 1);
+          setVal("pc-ac", 12);
+          setVal("pc-init", 0);
+          setVal("pc-speed", "30 ft.");
+          setVal("pc-hp-max", 8);
+          setVal("pc-hp-current", 8);
+          setVal("pc-hp-temp", 0);
+          setVal("pc-hit-dice", "1d8");
+          setVal("pc-prof-bonus", 2);
+          document.getElementById("pc-inspiration").checked = false;
+          ["pc-str", "pc-dex", "pc-con", "pc-int", "pc-wis", "pc-cha"].forEach(function (id) {
+            setVal(id, 10);
+          });
+          setVal("pc-passive-per", 10);
+          setVal("pc-passive-ins", 10);
+          setVal("pc-passive-inv", 10);
+          ["pc-cp", "pc-sp", "pc-ep", "pc-gp", "pc-pp", "pc-xp"].forEach(function (id) {
+            setVal(id, 0);
+          });
+          clearChargeRows();
+        }
+        openModal(pcModal);
+        document.getElementById("pc-name").focus();
+      }
+
+      function selectMonster(monster) {
+        selectedMonster = monster;
+        selectedStatBlock.innerHTML = renderMonsterDetailHtml(monster);
+        selectedStatBlock.classList.add("visible");
+        btnRollAdd.disabled = false;
+        btnDeleteMonster.disabled = !monster.isCustom;
+        monsterSearch.value = monster.name;
+        searchResults.classList.remove("open");
+        monsterSearch.setAttribute("aria-expanded", "false");
+        resetSearchHighlight();
+        searchStatus.textContent =
+          "Selected " + monster.name + " · init " + formatMod(monster.initiativeMod) +
+          " · AC " + monster.armor_class + " · HP " + monster.hit_points;
+      }
+
+      function searchCustom(query) {
+        var q = query.toLowerCase();
+        return loadCustomMonsters()
+          .filter(function (m) { return m.name.toLowerCase().indexOf(q) !== -1; })
+          .map(function (m) { return normalizeMonster(m, "Custom"); });
+      }
+
+      function renderSearchResults(items) {
+        if (!items.length) {
+          searchResults.innerHTML = "";
+          searchResults.classList.remove("open");
+          monsterSearch.setAttribute("aria-expanded", "false");
+          resetSearchHighlight();
+          return;
+        }
+
+        searchResults.innerHTML = items
+          .map(function (m, i) {
+            return (
+              '<button type="button" class="search-item" role="option" id="search-option-' + i + '" data-idx="' + i + '" tabindex="-1" aria-selected="false">' +
+                "<span>" + escapeHtml(m.name) +
+                (m.isCustom ? ' <span class="badge-custom">Custom</span>' : "") +
+                "</span>" +
+                '<span class="meta">CR ' + escapeHtml(String(m.challenge_rating)) +
+                " · " + escapeHtml(m.document_title) + "</span>" +
+              "</button>"
+            );
+          })
+          .join("");
+
+        searchResults._items = items;
+        searchResults.classList.add("open");
+        monsterSearch.setAttribute("aria-expanded", "true");
+        searchActiveIndex = -1;
+        updateSearchHighlight(false);
+      }
+
+      async function searchMonsters(query) {
+        var q = query.trim();
+        if (q.length < 2) {
+          searchResults.classList.remove("open");
+          monsterSearch.setAttribute("aria-expanded", "false");
+          resetSearchHighlight();
+          searchStatus.textContent = "Type at least 2 characters to search.";
+          return;
+        }
+
+        var seq = ++searchSeq;
+        searchStatus.textContent = "Searching Open5e…";
+
+        var customHits = searchCustom(q);
+        var apiHits = [];
+
+        try {
+          var url =
+            OPEN5E +
+            "?name__icontains=" + encodeURIComponent(q) +
+            "&limit=12&ordering=name";
+          var res = await fetch(url);
+          if (!res.ok) throw new Error("API " + res.status);
+          var data = await res.json();
+          apiHits = (data.results || []).map(function (r) {
+            return normalizeMonster(r, r.document__title || "Open5e");
+          });
+        } catch (err) {
+          if (seq !== searchSeq) return;
+          searchStatus.textContent =
+            "Open5e unavailable (" + err.message + "). Showing custom monsters only.";
+          renderSearchResults(customHits);
+          return;
+        }
+
+        if (seq !== searchSeq) return;
+
+        var seen = {};
+        var merged = customHits.concat(apiHits).filter(function (m) {
+          var key = (m.isCustom ? "c:" : "a:") + m.name.toLowerCase() + "|" + m.document_title;
+          if (seen[key]) return false;
+          seen[key] = true;
+          return true;
+        });
+
+        if (!merged.length) {
+          searchStatus.textContent = 'No monsters found for "' + q + '".';
+          searchResults.classList.remove("open");
+          monsterSearch.setAttribute("aria-expanded", "false");
+          resetSearchHighlight();
+          return;
+        }
+
+        searchStatus.textContent = merged.length + " result" + (merged.length === 1 ? "" : "s") + ".";
+        renderSearchResults(merged.slice(0, 20));
+      }
+
+      function sortCombatants() {
+        combatants.sort(function (a, b) {
+          if (b.initiative !== a.initiative) return b.initiative - a.initiative;
+          if (b.modifier !== a.modifier) return b.modifier - a.modifier;
+          return a.name.localeCompare(b.name);
+        });
+      }
+
+      function getActiveId() {
+        if (currentIndex < 0 || currentIndex >= combatants.length) return null;
+        return combatants[currentIndex].id;
+      }
+
+      function addCombatant(entry) {
+        var activeId = getActiveId();
+        combatants.push(entry);
+        sortCombatants();
+        if (activeId) {
+          var newIdx = combatants.findIndex(function (c) { return c.id === activeId; });
+          currentIndex = newIdx >= 0 ? newIdx : currentIndex;
+        }
+        render();
+      }
+
+      function captureHpDrafts() {
+        listEl.querySelectorAll(".hp-panel").forEach(function (panel) {
+          var id = panel.getAttribute("data-hp-target");
+          var amountInput = panel.querySelector(".hp-amount");
+          var typeSelect = panel.querySelector(".hp-type");
+          if (!id || !amountInput || !typeSelect) return;
+          hpDraft[id] = {
+            amount: amountInput.value,
+            type: typeSelect.value,
+          };
+        });
+      }
+
+      function damageTypeOptionsHtml(selected) {
+        return DAMAGE_TYPES.map(function (type) {
+          return (
+            '<option value="' + type + '"' +
+            (type === selected ? " selected" : "") +
+            ">" + type + "</option>"
+          );
+        }).join("");
+      }
+
+      function updateDamageSourceSelect() {
+        var previous = preferredDamageSource || damageSourceSelect.value;
+        var activeId = getActiveId();
+        var options =
+          '<option value="">— Unknown / none —</option>' +
+          combatants
+            .map(function (c) {
+              return (
+                '<option value="' + escapeAttr(c.id) + '">' +
+                escapeHtml(c.name) +
+                "</option>"
+              );
+            })
+            .join("");
+        damageSourceSelect.innerHTML = options;
+
+        if (previous && combatants.some(function (c) { return c.id === previous; })) {
+          damageSourceSelect.value = previous;
+        } else if (activeId) {
+          damageSourceSelect.value = activeId;
+          preferredDamageSource = activeId;
+        } else {
+          damageSourceSelect.value = "";
+        }
+      }
+
+      function renderDamageTracker() {
+        if (!damageLog.length) {
+          damageTotalsEl.innerHTML =
+            "<h4>Damage Dealt</h4><ul>" + damageTrackerZeroRow() + "</ul>" +
+            "<h4>Damage Taken</h4><ul>" + damageTrackerZeroRow() + "</ul>" +
+            "<h4>Healing</h4><ul>" + damageTrackerZeroRow() + "</ul>";
+          damageLogEl.innerHTML =
+            '<li class="damage-log-empty">HP changes will appear here for everyone at the table.</li>';
+          return;
+        }
+
+        var dealt = {};
+        var taken = {};
+        var healed = {};
+        var byType = {};
+
+        damageLog.forEach(function (entry) {
+          if (entry.kind === "heal") {
+            healed[entry.targetName] = (healed[entry.targetName] || 0) + entry.amount;
+            return;
+          }
+          if (entry.sourceName) {
+            dealt[entry.sourceName] = (dealt[entry.sourceName] || 0) + entry.amount;
+          }
+          taken[entry.targetName] = (taken[entry.targetName] || 0) + entry.amount;
+          byType[entry.type] = (byType[entry.type] || 0) + entry.amount;
+        });
+
+        function totalsList(map) {
+          var keys = Object.keys(map).sort(function (a, b) { return map[b] - map[a]; });
+          if (!keys.length) return damageTrackerZeroRow();
+          return keys
+            .map(function (k) {
+              return (
+                "<li><span>" + escapeHtml(k) + '</span><span class="amt">' + map[k] + "</span></li>"
+              );
+            })
+            .join("");
+        }
+
+        damageTotalsEl.innerHTML =
+          "<h4>Damage Dealt</h4><ul>" + totalsList(dealt) + "</ul>" +
+          "<h4>Damage Taken</h4><ul>" + totalsList(taken) + "</ul>" +
+          "<h4>Healing</h4><ul>" + totalsList(healed) + "</ul>" +
+          "<h4>By Type</h4><ul>" + totalsList(byType) + "</ul>";
+
+        damageLogEl.innerHTML = damageLog
+          .slice()
+          .reverse()
+          .map(function (entry) {
+            var main;
+            if (entry.kind === "heal") {
+              main =
+                "<strong>" + escapeHtml(entry.targetName) + "</strong> healed " +
+                entry.amount;
+            } else {
+              main =
+                (entry.sourceName
+                  ? "<strong>" + escapeHtml(entry.sourceName) + "</strong> → "
+                  : "") +
+                "<strong>" + escapeHtml(entry.targetName) + "</strong> took " +
+                entry.amount +
+                ' <span class="dmg-type-tag">' + escapeHtml(entry.type) + "</span>" +
+                (entry.defenseNote ? " " + escapeHtml(entry.defenseNote) : "");
+            }
+            return (
+              '<li class="damage-log-entry kind-' + entry.kind + '">' +
+                '<div class="line-main">' + main + "</div>" +
+                '<div class="line-meta">' +
+                  entry.hpBefore + " → " + entry.hpAfter + " HP" +
+                "</div>" +
+              "</li>"
+            );
+          })
+          .join("");
+      }
+
+      function defenseNoteForDamage(target, damageType) {
+        if (!target || !target.stats || !damageType || damageType === "other") return "";
+        var t = String(damageType).toLowerCase();
+        function lists(type) {
+          var text = String(target.stats[type] || "").toLowerCase();
+          return text && text.indexOf(t) !== -1;
+        }
+        if (lists("damage_immunities")) return " (immune to " + damageType + ")";
+        if (lists("damage_resistances")) return " (resistant to " + damageType + ")";
+        if (lists("damage_vulnerabilities")) return " (vulnerable to " + damageType + ")";
+        return "";
+      }
+
+      function applyHpChange(targetId, rawAmount, type, kind) {
+        var target = combatants.find(function (c) { return c.id === targetId; });
+        if (!target || target.currentHp == null || target.maxHp == null) return;
+
+        var amount = Math.abs(parseInt(rawAmount, 10));
+        if (!Number.isFinite(amount) || amount <= 0) {
+          showToast("Enter a positive HP amount.");
+          return;
+        }
+
+        var hpBefore = target.currentHp;
+        var hpAfter;
+        if (kind === "heal") {
+          hpAfter = Math.min(target.maxHp, target.currentHp + amount);
+          amount = hpAfter - hpBefore;
+          if (amount <= 0) {
+            showToast(target.name + " is already at full HP.");
+            return;
+          }
+        } else {
+          hpAfter = Math.max(0, target.currentHp - amount);
+          amount = hpBefore - hpAfter;
+          if (amount <= 0) {
+            showToast(target.name + " is already at 0 HP.");
+            return;
+          }
+        }
+
+        target.currentHp = hpAfter;
+        if (target.pc) target.pc.currentHp = hpAfter;
+        if (target.stats && target.stats.isCustom) target.stats.currentHp = hpAfter;
+
+        syncCombatantToRoster(target);
+
+        var sourceId = damageSourceSelect.value || "";
+        var source = combatants.find(function (c) { return c.id === sourceId; });
+        var dmgType = kind === "heal" ? "healing" : (type || "other");
+        var defenseNote = kind === "damage" ? defenseNoteForDamage(target, dmgType) : "";
+
+        damageLog.push({
+          id: "log-" + (++logIdCounter),
+          kind: kind,
+          amount: amount,
+          type: dmgType,
+          sourceId: source ? source.id : "",
+          sourceName: source ? source.name : "",
+          targetId: target.id,
+          targetName: target.name,
+          hpBefore: hpBefore,
+          hpAfter: hpAfter,
+          defenseNote: defenseNote,
+        });
+
+        hpDraft[targetId] = {
+          amount: "",
+          type: type || (hpDraft[targetId] && hpDraft[targetId].type) || "slashing",
+        };
+
+        render();
+        flashHpFeedback(targetId, kind);
+        showToast(
+          kind === "heal"
+            ? target.name + " +" + amount + " HP"
+            : target.name + " −" + amount + " " + dmgType
+        );
+      }
+
+      function render() {
+        captureHpDrafts();
+        preferredDamageSource = damageSourceSelect.value;
+        var activeId = getActiveId();
+
+        if (!combatants.length) {
+          listEl.innerHTML =
+            '<li class="empty-state">' +
+              "<p>No combatants yet.</p>" +
+              '<button type="button" class="btn-primary" id="btn-empty-add-roster">Add from Roster</button>' +
+            "</li>";
+          turnBadge.classList.remove("active");
+          turnBadge.innerHTML = "<span>Awaiting combatants…</span>";
+          btnNext.disabled = true;
+          btnClear.disabled = true;
+          updateDamageSourceSelect();
+          renderDamageTracker();
+          scheduleEncounterAutosave();
+          return;
+        }
+
+        btnNext.disabled = false;
+        btnClear.disabled = false;
+
+        listEl.innerHTML = combatants
+          .map(function (c, i) {
+            var isActive = c.id === activeId;
+            var hasSheet = !!(c.stats || c.pc);
+            var meta = escapeHtml(c.rollDetail);
+            if (c.stats) {
+              meta +=
+                " · AC " + c.stats.armor_class +
+                " · CR " + escapeHtml(String(c.stats.challenge_rating));
+            } else if (c.pc) {
+              meta +=
+                " · AC " + c.pc.armorClass +
+                (c.pc.className ? " · " + escapeHtml(c.pc.className) : "") +
+                (c.pc.level ? " " + c.pc.level : "");
+            }
+
+            var hpHtml = "";
+            if (c.currentHp != null && c.maxHp != null) {
+              var low = c.currentHp <= Math.ceil(c.maxHp / 4);
+              var draft = hpDraft[c.id] || { amount: "", type: "slashing" };
+              var quickBtns = QUICK_HP.map(function (n) {
+                var label = n > 0 ? "+" + n : String(n);
+                var quickTitle = n > 0
+                  ? "Apply " + n + " damage"
+                  : "Heal " + Math.abs(n) + " HP";
+                return (
+                  '<button type="button" data-hp-quick="' + c.id + '" data-quick="' + n + '" title="' + escapeAttr(quickTitle) + '">' +
+                  label +
+                  "</button>"
+                );
+              }).join("");
+
+              hpHtml =
+                '<div class="hp-panel" data-hp-target="' + c.id + '">' +
+                  '<div class="hp-value' + (low ? " low" : "") + '">' +
+                    c.currentHp + " / " + c.maxHp + " HP" +
+                  "</div>" +
+                  '<div class="hp-edit-row">' +
+                    '<input type="number" class="hp-amount" min="1" step="1" placeholder="± amount" value="' +
+                      escapeAttr(draft.amount) +
+                    '" aria-label="HP amount for ' + escapeAttr(c.name) + '" />' +
+                    '<select class="hp-type" aria-label="Damage type for ' + escapeAttr(c.name) + '">' +
+                      damageTypeOptionsHtml(draft.type || "slashing") +
+                    "</select>" +
+                    '<button type="button" class="btn-dmg" data-hp-apply="' + c.id + '" data-kind="damage">Dmg</button>' +
+                    '<button type="button" class="btn-heal" data-hp-apply="' + c.id + '" data-kind="heal">Heal</button>' +
+                  "</div>" +
+                  '<div class="hp-quick">' + quickBtns + "</div>" +
+                "</div>";
+            }
+
+            return (
+              '<li class="combatant' + (isActive ? " is-active" : "") + '" data-id="' + c.id + '">' +
+                '<span class="rank">' + (i + 1) + "</span>" +
+                '<div class="combatant-info">' +
+                  '<button type="button" class="combatant-name' + (hasSheet ? " has-stats" : "") + '"' +
+                    (hasSheet ? ' data-view="' + c.id + '" title="Open stat sheet"' : "") + ">" +
+                    escapeHtml(c.name) +
+                  "</button>" +
+                  '<div class="combatant-meta">' + meta + "</div>" +
+                  hpHtml +
+                "</div>" +
+                '<span class="init-score" title="Initiative">' + c.initiative + "</span>" +
+                '<button type="button" class="btn-remove" data-remove="' + c.id + '" aria-label="Remove ' + escapeAttr(c.name) + '" title="Remove from initiative">&times;</button>' +
+              "</li>"
+            );
+          })
+          .join("");
+
+        if (currentIndex >= 0 && currentIndex < combatants.length) {
+          turnBadge.classList.add("active");
+          turnBadge.innerHTML =
+            "<span>Round turn</span><strong>" + escapeHtml(combatants[currentIndex].name) + "</strong>";
+        } else {
+          turnBadge.classList.remove("active");
+          turnBadge.innerHTML =
+            "<span>Press <strong style='color:var(--gold-bright)'>Next Turn</strong> to start combat</span>";
+        }
+
+        updateDamageSourceSelect();
+        renderDamageTracker();
+        scheduleEncounterAutosave();
+      }
+
+      function openModal(el) {
+        el.classList.add("open");
+      }
+
+      function closeModal(el) {
+        el.classList.remove("open");
+      }
+
+      /* —— Character add —— */
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = nameInput.value.trim();
+        var mod = parseMod(modInput.value);
+        var totalRaw = totalInput.value.trim();
+
+        if (!name) {
+          showToast("Enter a character name.");
+          return;
+        }
+        if (totalRaw === "") {
+          showToast("Enter a total initiative roll.");
+          totalInput.focus();
+          return;
+        }
+
+        var total = parseInt(totalRaw, 10);
+        if (!Number.isFinite(total)) {
+          showToast("Initiative total must be a number.");
+          return;
+        }
+
+        addCombatant({
+          id: "c-" + (++idCounter),
+          name: name,
+          modifier: mod,
+          initiative: total,
+          rollDetail: "Manual total · mod " + formatMod(mod),
+          stats: null,
+          currentHp: null,
+          maxHp: null,
+        });
+
+        nameInput.value = "";
+        totalInput.value = "";
+        nameInput.focus();
+        showToast(name + " joined at " + total + ".");
+      });
+
+      /* —— Monster search —— */
+      monsterSearch.setAttribute("role", "combobox");
+      monsterSearch.setAttribute("aria-autocomplete", "list");
+      monsterSearch.setAttribute("aria-controls", "search-results");
+      monsterSearch.setAttribute("aria-expanded", "false");
+
+      monsterSearch.addEventListener("input", function () {
+        clearTimeout(searchTimer);
+        var q = monsterSearch.value;
+        searchTimer = setTimeout(function () {
+          searchMonsters(q);
+        }, 280);
+      });
+
+      monsterSearch.addEventListener("focus", function () {
+        if (searchResults._items && searchResults._items.length) {
+          searchResults.classList.add("open");
+          monsterSearch.setAttribute("aria-expanded", "true");
+        }
+      });
+
+      monsterSearch.addEventListener("keydown", function (e) {
+        var items = getVisibleSearchItems();
+        var open = searchResults.classList.contains("open") && items.length > 0;
+
+        if (e.key === "ArrowDown" && open) {
+          e.preventDefault();
+          searchActiveIndex = searchActiveIndex < items.length - 1 ? searchActiveIndex + 1 : 0;
+          updateSearchHighlight(true);
+          return;
+        }
+
+        if (e.key === "ArrowUp" && open) {
+          e.preventDefault();
+          if (searchActiveIndex <= 0) {
+            searchActiveIndex = items.length - 1;
+          } else {
+            searchActiveIndex -= 1;
+          }
+          updateSearchHighlight(true);
+          return;
+        }
+
+        if (e.key === "Enter" && open) {
+          e.preventDefault();
+          if (searchActiveIndex < 0) return;
+          var picked = searchResults._items && searchResults._items[searchActiveIndex];
+          if (picked) selectMonster(picked);
+          return;
+        }
+
+        if (e.key === "Escape") {
+          if (open) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          searchResults.classList.remove("open");
+          monsterSearch.setAttribute("aria-expanded", "false");
+          resetSearchHighlight();
+        }
+      });
+
+      searchResults.addEventListener("click", function (e) {
+        var btn = e.target.closest(".search-item");
+        if (!btn) return;
+        var idx = parseInt(btn.getAttribute("data-idx"), 10);
+        searchActiveIndex = idx;
+        updateSearchHighlight(false);
+        var item = searchResults._items && searchResults._items[idx];
+        if (item) selectMonster(item);
+      });
+
+      document.addEventListener("click", function (e) {
+        if (!e.target.closest(".search-wrap")) {
+          searchResults.classList.remove("open");
+          monsterSearch.setAttribute("aria-expanded", "false");
+          resetSearchHighlight();
+        }
+      });
+
+      btnRollAdd.addEventListener("click", function () {
+        if (!selectedMonster) {
+          showToast("Search and pick a monster first.");
+          return;
+        }
+
+        var qty = parseInt(monsterQty.value, 10);
+        if (!Number.isFinite(qty) || qty < 1) qty = 1;
+        if (qty > 20) qty = 20;
+        monsterQty.value = String(qty);
+
+        var mod = selectedMonster.initiativeMod;
+        var baseName = selectedMonster.name;
+
+        for (var i = 1; i <= qty; i++) {
+          var d20 = rollD20();
+          var total = d20 + mod;
+          var label = qty > 1 ? baseName + " #" + i : baseName;
+          var statsCopy = JSON.parse(JSON.stringify(selectedMonster));
+          var maxHp = statsCopy.hit_points;
+          var startHp = statsCopy.currentHp != null ? statsCopy.currentHp : maxHp;
+
+          addCombatant({
+            id: "c-" + (++idCounter),
+            name: label,
+            modifier: mod,
+            initiative: total,
+            rollDetail: "d20 (" + d20 + ") " + formatMod(mod),
+            stats: statsCopy,
+            currentHp: startHp,
+            maxHp: maxHp,
+          });
+        }
+
+        showToast(
+          qty === 1
+            ? baseName + " rolled into initiative."
+            : qty + "× " + baseName + " added with separate rolls."
+        );
+      });
+
+      /* —— Create monster —— */
+      document.getElementById("btn-create-monster").addEventListener("click", function () {
+        openModal(createModal);
+        document.getElementById("c-name").focus();
+      });
+
+      document.getElementById("btn-close-create").addEventListener("click", function () {
+        closeModal(createModal);
+      });
+
+      document.getElementById("btn-cancel-create").addEventListener("click", function () {
+        closeModal(createModal);
+      });
+
+      createModal.addEventListener("click", function (e) {
+        if (e.target === createModal) closeModal(createModal);
+      });
+
+      createForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var name = document.getElementById("c-name").value.trim();
+        if (!name) return;
+
+        var monster = normalizeMonster(
+          {
+            id: "custom-" + Date.now() + "-" + Math.floor(Math.random() * 9999),
+            name: name,
+            size: document.getElementById("c-size").value,
+            type: document.getElementById("c-type").value.trim() || "Monstrosity",
+            alignment: document.getElementById("c-alignment").value.trim() || "unaligned",
+            armor_class: parseInt(document.getElementById("c-ac").value, 10) || 10,
+            hit_points: parseInt(document.getElementById("c-hp").value, 10) || 10,
+            challenge_rating: document.getElementById("c-cr").value.trim() || "0",
+            strength: parseInt(document.getElementById("c-str").value, 10) || 10,
+            dexterity: parseInt(document.getElementById("c-dex").value, 10) || 10,
+            constitution: parseInt(document.getElementById("c-con").value, 10) || 10,
+            intelligence: parseInt(document.getElementById("c-int").value, 10) || 10,
+            wisdom: parseInt(document.getElementById("c-wis").value, 10) || 10,
+            charisma: parseInt(document.getElementById("c-cha").value, 10) || 10,
+            speed: document.getElementById("c-speed").value.trim() || "30 ft.",
+            senses: document.getElementById("c-senses").value.trim(),
+            languages: document.getElementById("c-languages").value.trim(),
+            damage_vulnerabilities: document.getElementById("c-vulnerabilities").value.trim(),
+            damage_resistances: document.getElementById("c-resistances").value.trim(),
+            damage_immunities: document.getElementById("c-immunities").value.trim(),
+            condition_immunities: document.getElementById("c-condition-immunities").value.trim(),
+            special_abilities: parseAbilityLines(document.getElementById("c-traits").value),
+            actions: parseAbilityLines(document.getElementById("c-actions").value),
+            isCustom: true,
+            document__title: "Custom",
+          },
+          "Custom"
+        );
+
+        var list = loadCustomMonsters();
+        list.unshift(monster);
+        saveCustomMonsters(list);
+
+        closeModal(createModal);
+        createForm.reset();
+        document.getElementById("c-size").value = "Medium";
+        document.getElementById("c-type").value = "Monstrosity";
+        document.getElementById("c-alignment").value = "unaligned";
+        document.getElementById("c-ac").value = "13";
+        document.getElementById("c-hp").value = "22";
+        document.getElementById("c-cr").value = "1";
+        document.getElementById("c-str").value = "10";
+        document.getElementById("c-dex").value = "14";
+        document.getElementById("c-con").value = "12";
+        document.getElementById("c-int").value = "3";
+        document.getElementById("c-wis").value = "12";
+        document.getElementById("c-cha").value = "6";
+        document.getElementById("c-speed").value = "30 ft.";
+        document.getElementById("c-senses").value = "darkvision 60 ft., passive Perception 11";
+        document.getElementById("c-languages").value = "—";
+        document.getElementById("c-vulnerabilities").value = "";
+        document.getElementById("c-resistances").value = "";
+        document.getElementById("c-immunities").value = "";
+        document.getElementById("c-condition-immunities").value = "";
+
+        selectMonster(monster);
+        showToast(name + " saved to your bestiary.");
+      });
+
+      /* —— View / HP / remove —— */
+      document.getElementById("btn-close-view").addEventListener("click", function () {
+        closeModal(viewModal);
+      });
+
+      viewModal.addEventListener("click", function (e) {
+        if (e.target === viewModal) closeModal(viewModal);
+      });
+
+      listEl.addEventListener("click", function (e) {
+        var emptyCta = e.target.closest("#btn-empty-add-roster");
+        if (emptyCta) {
+          switchRosterTab(lastRosterTab || "party");
+          var rosterStage = document.querySelector(".stage-roster");
+          if (rosterStage) rosterStage.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+
+        var viewBtn = e.target.closest("[data-view]");
+        if (viewBtn) {
+          var vid = viewBtn.getAttribute("data-view");
+          var vc = combatants.find(function (c) { return c.id === vid; });
+          if (vc && vc.pc) {
+            viewStatBlock.innerHTML = renderPcSheetHtml(vc.pc, { combatantId: vc.id });
+            document.getElementById("view-title").textContent = vc.name;
+            openModal(viewModal);
+          } else if (vc && vc.stats) {
+            viewStatBlock.innerHTML = renderStatBlockHtml(vc.stats);
+            document.getElementById("view-title").textContent = vc.name;
+            openModal(viewModal);
+          }
+          return;
+        }
+
+        var applyBtn = e.target.closest("[data-hp-apply]");
+        if (applyBtn) {
+          var applyId = applyBtn.getAttribute("data-hp-apply");
+          var kind = applyBtn.getAttribute("data-kind");
+          var panel = applyBtn.closest(".hp-panel");
+          var amountInput = panel && panel.querySelector(".hp-amount");
+          var typeSelect = panel && panel.querySelector(".hp-type");
+          applyHpChange(
+            applyId,
+            amountInput ? amountInput.value : "",
+            typeSelect ? typeSelect.value : "slashing",
+            kind
+          );
+          return;
+        }
+
+        var quickBtn = e.target.closest("[data-hp-quick]");
+        if (quickBtn) {
+          var quickId = quickBtn.getAttribute("data-hp-quick");
+          var quickVal = parseInt(quickBtn.getAttribute("data-quick"), 10);
+          var qPanel = quickBtn.closest(".hp-panel");
+          var qType = qPanel && qPanel.querySelector(".hp-type");
+          var type = qType ? qType.value : "slashing";
+          if (quickVal < 0) {
+            applyHpChange(quickId, Math.abs(quickVal), type, "damage");
+          } else {
+            applyHpChange(quickId, quickVal, type, "heal");
+          }
+          return;
+        }
+
+        var removeBtn = e.target.closest("[data-remove]");
+        if (!removeBtn) return;
+
+        var id = removeBtn.getAttribute("data-remove");
+        var activeId = getActiveId();
+        var removedIndex = combatants.findIndex(function (c) { return c.id === id; });
+        combatants = combatants.filter(function (c) { return c.id !== id; });
+
+        if (!combatants.length) {
+          currentIndex = -1;
+        } else if (activeId === id) {
+          currentIndex = Math.min(removedIndex, combatants.length - 1);
+        } else if (activeId) {
+          currentIndex = combatants.findIndex(function (c) { return c.id === activeId; });
+        }
+
+        render();
+      });
+
+      btnNext.addEventListener("click", function () {
+        if (!combatants.length) return;
+        currentIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % combatants.length;
+        preferredDamageSource = combatants[currentIndex].id;
+        render();
+        showToast("Now up: " + combatants[currentIndex].name);
+        var activeEl = listEl.querySelector(".is-active");
+        if (activeEl) activeEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      btnClear.addEventListener("click", function () {
+        if (!combatants.length) return;
+        if (!confirm("Clear the entire initiative order?")) return;
+        combatants = [];
+        currentIndex = -1;
+        damageLog = [];
+        hpDraft = {};
+        preferredDamageSource = "";
+        render();
+        showToast("Encounter cleared.");
+      });
+
+      damageSourceSelect.addEventListener("change", function () {
+        preferredDamageSource = damageSourceSelect.value;
+      });
+
+      document.getElementById("btn-clear-log").addEventListener("click", function () {
+        if (!damageLog.length) return;
+        if (!confirm("Clear the damage tracker log?")) return;
+        damageLog = [];
+        renderDamageTracker();
+        scheduleEncounterAutosave();
+        showToast("Damage log cleared.");
+      });
+
+      listEl.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        var amountInput = e.target.closest(".hp-amount");
+        if (!amountInput) return;
+        e.preventDefault();
+        var panel = amountInput.closest(".hp-panel");
+        if (!panel) return;
+        var targetId = panel.getAttribute("data-hp-target");
+        var typeSelect = panel.querySelector(".hp-type");
+        var raw = amountInput.value.trim();
+        var signed = parseInt(raw, 10);
+        if (!Number.isFinite(signed) || signed === 0) {
+          showToast("Enter a non-zero HP amount.");
+          return;
+        }
+        // Positive amount = damage; negative amount = healing (Option 1 shortcut)
+        if (signed < 0) {
+          applyHpChange(targetId, Math.abs(signed), typeSelect.value, "heal");
+        } else {
+          applyHpChange(targetId, signed, typeSelect.value, "damage");
+        }
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          closeModal(createModal);
+          closeModal(viewModal);
+          closeModal(pcModal);
+          if (searchResults.classList.contains("open")) {
+            searchResults.classList.remove("open");
+            monsterSearch.setAttribute("aria-expanded", "false");
+            resetSearchHighlight();
+          }
+        }
+      });
+
+      /* —— Player Character Compendium —— */
+      btnCreatePc.addEventListener("click", function () {
+        openPcModal(null);
+      });
+
+      btnEditPc.addEventListener("click", function () {
+        if (!selectedPc) return;
+        openPcModal(selectedPc);
+      });
+
+      btnDeletePc.addEventListener("click", function () {
+        if (!selectedPc) return;
+        deletePcById(selectedPc.id);
+      });
+
+      btnDeleteMonster.addEventListener("click", function () {
+        if (!selectedMonster || !selectedMonster.isCustom) return;
+        deleteCustomMonsterById(selectedMonster.id);
+      });
+
+      btnEncounterSaveAs.addEventListener("click", function () {
+        var name = prompt("Save current encounter as:");
+        if (!name || !name.trim()) return;
+        name = name.trim();
+        var named = loadNamedEncounters();
+        var existing = named.find(function (e) {
+          return e.name.toLowerCase() === name.toLowerCase();
+        });
+        if (existing && !confirm('Overwrite saved encounter "' + name + '"?')) return;
+        var entry = {
+          id: existing ? existing.id : "enc-" + Date.now(),
+          name: name,
+          snapshot: buildEncounterSnapshot(),
+          savedAt: Date.now(),
+        };
+        if (existing) {
+          var idx = named.findIndex(function (e) { return e.id === existing.id; });
+          named[idx] = entry;
+        } else {
+          named.unshift(entry);
+        }
+        saveNamedEncounters(named);
+        refreshEncounterSelect();
+        encounterSelect.value = entry.id;
+        btnEncounterLoad.disabled = false;
+        btnEncounterDelete.disabled = false;
+        showToast('Encounter saved as "' + name + '".');
+      });
+
+      btnEncounterLoad.addEventListener("click", function () {
+        var id = encounterSelect.value;
+        if (!id) return;
+        var entry = loadNamedEncounters().find(function (e) { return e.id === id; });
+        if (!entry || !entry.snapshot) return;
+        if (
+          combatants.length &&
+          !confirm('Load "' + entry.name + '"? The current encounter will be replaced.')
+        ) {
+          return;
+        }
+        restoringEncounter = true;
+        applyEncounterSnapshot(entry.snapshot);
+        restoringEncounter = false;
+        render();
+        showToast('Loaded encounter "' + entry.name + '".');
+      });
+
+      btnEncounterDelete.addEventListener("click", function () {
+        var id = encounterSelect.value;
+        if (!id) return;
+        var named = loadNamedEncounters();
+        var entry = named.find(function (e) { return e.id === id; });
+        if (!entry) return;
+        if (!confirm('Delete saved encounter "' + entry.name + '"?')) return;
+        saveNamedEncounters(named.filter(function (e) { return e.id !== id; }));
+        refreshEncounterSelect();
+        showToast('Deleted "' + entry.name + '".');
+      });
+
+      encounterSelect.addEventListener("change", function () {
+        var hasSelection = !!encounterSelect.value;
+        btnEncounterLoad.disabled = !hasSelection;
+        btnEncounterDelete.disabled = !hasSelection;
+      });
+
+      document.getElementById("btn-close-pc").addEventListener("click", function () {
+        closeModal(pcModal);
+      });
+
+      document.getElementById("btn-cancel-pc").addEventListener("click", function () {
+        closeModal(pcModal);
+      });
+
+      pcModal.addEventListener("click", function (e) {
+        if (e.target === pcModal) closeModal(pcModal);
+      });
+
+      document.getElementById("btn-add-charge").addEventListener("click", function () {
+        addChargeRow({ name: "", current: 0, max: 0 });
+      });
+
+      pcChargeList.addEventListener("click", function (e) {
+        var btn = e.target.closest(".charge-remove");
+        if (!btn) return;
+        var row = btn.closest(".charge-row");
+        if (row) row.remove();
+      });
+
+      pcForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var pc = readPcForm();
+        if (!pc.name) {
+          showToast("Enter a character name.");
+          return;
+        }
+
+        var list = loadPlayerCharacters();
+        var idx = list.findIndex(function (p) { return p.id === pc.id; });
+        if (idx >= 0) {
+          list[idx] = pc;
+        } else {
+          list.unshift(pc);
+        }
+        savePlayerCharacters(list);
+        closeModal(pcModal);
+        selectPc(pc);
+        showToast(pc.name + (idx >= 0 ? " updated." : " saved to compendium."));
+      });
+
+      pcListEl.addEventListener("click", function (e) {
+        var deleteBtn = e.target.closest("[data-delete-pc]");
+        if (deleteBtn) {
+          deletePcById(deleteBtn.getAttribute("data-delete-pc"));
+          return;
+        }
+
+        var editBtn = e.target.closest("[data-edit-pc]");
+        if (editBtn) {
+          var editId = editBtn.getAttribute("data-edit-pc");
+          var editPc = loadPlayerCharacters().find(function (p) { return p.id === editId; });
+          if (editPc) openPcModal(editPc);
+          return;
+        }
+
+        var selectBtn = e.target.closest("[data-select-pc]");
+        if (!selectBtn) return;
+        var selectId = selectBtn.getAttribute("data-select-pc");
+        var picked = loadPlayerCharacters().find(function (p) { return p.id === selectId; });
+        if (picked) selectPc(picked);
+      });
+
+      btnAddPc.addEventListener("click", function () {
+        if (!selectedPc) {
+          showToast("Pick a player character first.");
+          return;
+        }
+
+        var mod = selectedPc.initiativeMod || 0;
+        var totalRaw = pcInitTotal.value.trim();
+        var total;
+        var rollDetail;
+
+        if (totalRaw === "") {
+          var d20 = rollD20();
+          total = d20 + mod;
+          rollDetail = "d20 (" + d20 + ") " + formatMod(mod);
+        } else {
+          total = parseInt(totalRaw, 10);
+          if (!Number.isFinite(total)) {
+            showToast("Initiative total must be a number.");
+            return;
+          }
+          rollDetail = "Manual total · mod " + formatMod(mod);
+        }
+
+        var pcCopy = JSON.parse(JSON.stringify(selectedPc));
+        addCombatant({
+          id: "c-" + (++idCounter),
+          name: pcCopy.name,
+          modifier: mod,
+          initiative: total,
+          rollDetail: rollDetail,
+          stats: null,
+          pc: pcCopy,
+          currentHp: pcCopy.currentHp != null ? pcCopy.currentHp : pcCopy.maxHp,
+          maxHp: pcCopy.maxHp,
+        });
+
+        pcInitTotal.value = "";
+        showToast(pcCopy.name + " joined at " + total + ".");
+      });
+
+      viewStatBlock.addEventListener("click", function (e) {
+        var chargeBtn = e.target.closest("[data-charge-combatant]");
+        if (!chargeBtn) return;
+        var cid = chargeBtn.getAttribute("data-charge-combatant");
+        var cidx = parseInt(chargeBtn.getAttribute("data-charge-idx"), 10);
+        var delta = parseInt(chargeBtn.getAttribute("data-delta"), 10);
+        var combatant = combatants.find(function (c) { return c.id === cid; });
+        if (!combatant || !combatant.pc || !combatant.pc.charges[cidx]) return;
+        var tracker = combatant.pc.charges[cidx];
+        tracker.current = Math.max(0, Math.min(tracker.max, tracker.current + delta));
+        syncCombatantToRoster(combatant);
+        viewStatBlock.innerHTML = renderPcSheetHtml(combatant.pc, { combatantId: combatant.id });
+        scheduleEncounterAutosave();
+      });
+
+      var rosterTablist = document.querySelector(".roster-tabs");
+      if (rosterTablist) {
+        rosterTablist.addEventListener("click", function (e) {
+          var tab = e.target.closest('[role="tab"]');
+          if (!tab || !rosterTablist.contains(tab)) return;
+          var tabName = tab.getAttribute("data-roster-tab");
+          if (tabName) lastRosterTab = tabName;
+          var paneId = tab.getAttribute("aria-controls");
+          rosterTablist.querySelectorAll('[role="tab"]').forEach(function (t) {
+            var active = t === tab;
+            t.classList.toggle("is-active", active);
+            t.setAttribute("aria-selected", active ? "true" : "false");
+            t.tabIndex = active ? 0 : -1;
+          });
+          document.querySelectorAll(".roster-pane").forEach(function (pane) {
+            var active = pane.id === paneId;
+            pane.classList.toggle("is-active", active);
+            pane.hidden = !active;
+          });
+        });
+      }
+
+      refreshEncounterSelect();
+      if (loadLastEncounter()) {
+        showToast("Restored your last encounter.");
+      }
+      renderPcList();
+      syncDamageTrackerCollapse();
+      window.addEventListener("resize", syncDamageTrackerCollapse);
+      render();
+      nameInput.focus();
+    })();
+  </script>
+</body>
+</html>
