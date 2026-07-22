@@ -140,6 +140,12 @@
         text-transform: uppercase;
       }
 
+      /*
+        Content-sized controls vs shrink panes:
+        - Buttons keep intrinsic label size (no flex-shrink, content min-size).
+        - Layout panes that must truncate use .shrink-pane / min-inline-size: 0.
+        Never put min-inline-size: 0 on labeled actions in cramped flex headers.
+      */
       button {
         font-family: var(--font-body);
         font-size: 0.92rem;
@@ -150,6 +156,9 @@
         border: none;
         border-radius: var(--radius-sm);
         cursor: pointer;
+        flex-shrink: 0;
+        min-inline-size: max-content;
+        white-space: nowrap;
         transition:
           transform var(--ease),
           background var(--ease),
@@ -166,6 +175,12 @@
       button:disabled {
         opacity: 0.4;
         cursor: not-allowed;
+      }
+
+      /* Fixed/icon controls opt out of label-driven min sizing */
+      :is(.btn-remove, .charge-tracker button, .hp-quick button) {
+        min-inline-size: 0;
+        white-space: normal;
       }
     }
 
@@ -280,17 +295,17 @@
         }
       }
 
-      .roster-list-col {
+      /* Panes that share a flex/grid track and may truncate */
+      .shrink-pane,
+      .roster-list-col,
+      .roster-detail-col,
+      .combatant-info {
         min-inline-size: 0;
       }
 
       .roster-list-col .pc-list {
         margin-block-end: 0;
         max-block-size: min(320px, 45vh);
-      }
-
-      .roster-detail-col {
-        min-inline-size: 0;
       }
 
       .roster-detail-col .stat-block:first-child {
@@ -480,8 +495,7 @@
       }
 
       .btn-danger {
-        flex: 0 1 auto;
-        min-inline-size: 0;
+        flex: 0 0 auto;
         background: transparent;
         color: var(--crimson);
         border: 1px solid var(--crimson-border);
@@ -495,14 +509,13 @@
       }
 
       .btn-ghost {
+        flex: 0 0 auto;
         background: transparent;
         color: var(--gold);
         border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
         padding-block: 0.45rem;
         padding-inline: 0.8rem;
         font-size: 0.8rem;
-        flex: 0;
-        min-inline-size: 0;
       }
 
       .btn-ghost:hover:not(:disabled) {
@@ -1036,7 +1049,6 @@
 
       .hp-edit-row :is(.btn-dmg, .btn-heal) {
         flex: 0 0 auto;
-        min-inline-size: 0;
         padding-block: 0.4rem;
         padding-inline: 0.7rem;
         font-size: 0.8rem;
@@ -1142,6 +1154,14 @@
         letter-spacing: 0.1em;
         text-transform: uppercase;
         color: var(--gold);
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .damage-tracker-header :is(button, .btn-ghost) {
+        flex: 0 0 auto;
       }
 
       .damage-tracker-collapse > summary {
