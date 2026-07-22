@@ -182,16 +182,9 @@
         gap: var(--space-4);
       }
 
-      .layout-top {
+      .stage {
         display: grid;
-        gap: var(--space-4);
-        align-items: start;
-      }
-
-      @container app (min-width: 860px) {
-        .layout-top {
-          grid-template-columns: 1fr 1.15fr;
-        }
+        gap: var(--space-2);
       }
 
       .combat-layout {
@@ -214,14 +207,108 @@
         }
       }
 
-      @media (min-width: 860px) {
-        .layout-top {
-          grid-template-columns: 1fr 1.15fr;
-        }
-      }
     }
 
     @layer components {
+      .stage-label {
+        font-family: var(--font-display);
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--gold-dim);
+      }
+
+      .roster-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-block-end: var(--space-3);
+        padding: 0.3rem;
+        background: var(--bg-input);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+      }
+
+      .roster-tab {
+        flex: 1 1 auto;
+        min-inline-size: 5.5rem;
+        padding-block: 0.55rem;
+        padding-inline: 0.85rem;
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid transparent;
+        border-radius: calc(var(--radius-sm) - 2px);
+        font-size: 0.82rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .roster-tab:hover:not(.is-active) {
+        color: var(--text);
+        background: var(--bg-row);
+      }
+
+      .roster-tab.is-active,
+      .roster-tab[aria-selected="true"] {
+        background: var(--gold-faint);
+        color: var(--gold-bright);
+        border-color: color-mix(in srgb, var(--gold) 28%, transparent);
+        box-shadow: 0 0 16px color-mix(in srgb, var(--gold) 12%, transparent);
+      }
+
+      .roster-pane[hidden] {
+        display: none !important;
+      }
+
+      .roster-frame {
+        display: grid;
+        gap: var(--space-3);
+        align-items: start;
+      }
+
+      @container panel (min-width: 640px) {
+        .roster-frame {
+          grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        }
+      }
+
+      @media (min-width: 700px) {
+        .roster-frame {
+          grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+        }
+      }
+
+      .roster-list-col {
+        min-inline-size: 0;
+      }
+
+      .roster-list-col .pc-list {
+        margin-block-end: 0;
+        max-block-size: min(320px, 45vh);
+      }
+
+      .roster-detail-col {
+        min-inline-size: 0;
+      }
+
+      .roster-detail-col .stat-block:first-child {
+        margin-block-start: 0;
+      }
+
+      .visually-hidden {
+        position: absolute;
+        inline-size: 1px;
+        block-size: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
       header {
         text-align: center;
         margin-block-end: var(--space-5);
@@ -1613,83 +1700,106 @@
     <header>
       <div class="sigil" aria-hidden="true"></div>
       <h1>Initiative Tracker</h1>
-      <p>D&amp;D 5e combat order — bestiary &amp; player compendium</p>
+      <p>Build the cast · then run combat</p>
     </header>
 
-    <div class="layout layout-top">
-      <section class="panel" aria-labelledby="add-heading">
-        <h2 class="panel-title" id="add-heading">Quick Add</h2>
-        <form id="add-form" class="form-grid" autocomplete="off">
-          <div class="field full">
-            <label for="name">Character Name</label>
-            <input type="text" id="name" name="name" placeholder="e.g. Aragorn" required maxlength="40" />
+    <div class="layout">
+      <div class="stage stage-roster">
+        <p class="stage-label">Roster</p>
+        <section class="panel roster-panel" aria-labelledby="roster-heading">
+          <h2 class="panel-title" id="roster-heading">
+            Roster
+            <span>Who can enter combat</span>
+          </h2>
+
+          <div class="roster-tabs" role="tablist" aria-label="Roster modes">
+            <button type="button" class="roster-tab is-active" role="tab" id="tab-party" aria-selected="true" aria-controls="pane-party" data-roster-tab="party">Party</button>
+            <button type="button" class="roster-tab" role="tab" id="tab-monsters" aria-selected="false" aria-controls="pane-monsters" data-roster-tab="monsters" tabindex="-1">Monsters</button>
+            <button type="button" class="roster-tab" role="tab" id="tab-quick" aria-selected="false" aria-controls="pane-quick" data-roster-tab="quick" tabindex="-1">Quick Add</button>
           </div>
-          <div class="field">
-            <label for="modifier">Initiative Mod</label>
-            <input type="number" id="modifier" name="modifier" placeholder="+2" value="0" step="1" />
+
+          <div class="roster-panes">
+            <div class="roster-pane is-active" id="pane-party" role="tabpanel" aria-labelledby="tab-party">
+              <h3 class="visually-hidden" id="pc-heading">Player Characters</h3>
+              <div class="roster-frame">
+                <div class="roster-list-col">
+                  <ul class="pc-list" id="pc-list" aria-label="Saved player characters"></ul>
+                </div>
+                <div class="roster-detail-col">
+                  <div class="pc-actions">
+                    <button type="button" class="btn-secondary" id="btn-create-pc" title="Create a new player character in the compendium">Add Character</button>
+                    <button type="button" class="btn-secondary" id="btn-edit-pc" disabled title="Edit the selected player character">Edit</button>
+                    <div class="field">
+                      <label for="pc-init-total">Init Total</label>
+                      <input type="number" id="pc-init-total" placeholder="or roll" step="1" />
+                    </div>
+                    <button type="button" class="btn-primary" id="btn-add-pc" disabled title="Add the selected PC to the initiative order">Add to Combat</button>
+                  </div>
+                  <p class="hint" style="margin: -0.35rem 0 0.85rem;">
+                    Pick a PC from the list. Leave Init Total blank to roll d20 + their initiative modifier.
+                  </p>
+                  <div class="stat-block" id="selected-pc-sheet" aria-live="polite"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="roster-pane" id="pane-monsters" role="tabpanel" aria-labelledby="tab-monsters" hidden>
+              <h3 class="visually-hidden" id="monster-heading">Monster Bestiary</h3>
+              <div class="roster-frame">
+                <div class="roster-list-col">
+                  <div class="field search-wrap">
+                    <label for="monster-search">Search Monsters</label>
+                    <input type="text" id="monster-search" placeholder="Start typing… e.g. Goblin, Owlbear" autocomplete="off" />
+                    <div class="search-results" id="search-results" role="listbox"></div>
+                    <div class="search-status" id="search-status">Search Open5e / SRD, or your custom creatures.</div>
+                  </div>
+                </div>
+                <div class="roster-detail-col">
+                  <div class="stat-block" id="selected-stat-block" aria-live="polite"></div>
+                  <div class="monster-actions">
+                    <div class="field">
+                      <label for="monster-qty">Qty</label>
+                      <input type="number" id="monster-qty" min="1" max="20" value="1" />
+                    </div>
+                    <button type="button" class="btn-primary" id="btn-roll-add" disabled title="Roll initiative and add selected monsters to combat">Roll into Combat</button>
+                    <button type="button" class="btn-secondary" id="btn-create-monster" title="Create a custom monster for your bestiary">Create Monster</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="roster-pane" id="pane-quick" role="tabpanel" aria-labelledby="tab-quick" hidden>
+              <h3 class="visually-hidden" id="add-heading">Quick Add</h3>
+              <form id="add-form" class="form-grid" autocomplete="off">
+                <div class="field full">
+                  <label for="name">Character Name</label>
+                  <input type="text" id="name" name="name" placeholder="e.g. Aragorn" required maxlength="40" />
+                </div>
+                <div class="field">
+                  <label for="modifier">Initiative Mod</label>
+                  <input type="number" id="modifier" name="modifier" placeholder="+2" value="0" step="1" />
+                </div>
+                <div class="field">
+                  <label for="total">Total Roll</label>
+                  <input type="number" id="total" name="total" placeholder="d20 + mod" step="1" />
+                  <span class="hint">Required for characters</span>
+                </div>
+                <div class="btn-row full" style="grid-column: 1 / -1; margin-top: 0.25rem;">
+                  <button type="submit" class="btn-primary" id="btn-add" title="Add this character to the initiative order">Add to Initiative</button>
+                </div>
+              </form>
+            </div>
           </div>
-          <div class="field">
-            <label for="total">Total Roll</label>
-            <input type="number" id="total" name="total" placeholder="d20 + mod" step="1" />
-            <span class="hint">Required for characters</span>
-          </div>
-          <div class="btn-row full" style="grid-column: 1 / -1; margin-top: 0.25rem;">
-            <button type="submit" class="btn-primary" id="btn-add" title="Add this character to the initiative order">Add to Initiative</button>
-          </div>
-        </form>
-      </section>
-
-      <section class="panel" aria-labelledby="monster-heading">
-        <h2 class="panel-title" id="monster-heading">
-          Monster Bestiary
-          <span>Open5e + custom</span>
-        </h2>
-
-        <div class="field search-wrap">
-          <label for="monster-search">Search Monsters</label>
-          <input type="text" id="monster-search" placeholder="Start typing… e.g. Goblin, Owlbear" autocomplete="off" />
-          <div class="search-results" id="search-results" role="listbox"></div>
-          <div class="search-status" id="search-status">Search Open5e / SRD, or your custom creatures.</div>
-        </div>
-
-        <div class="monster-actions">
-          <div class="field">
-            <label for="monster-qty">Qty</label>
-            <input type="number" id="monster-qty" min="1" max="20" value="1" />
-          </div>
-          <button type="button" class="btn-primary" id="btn-roll-add" disabled title="Roll initiative and add selected monsters to combat">Roll &amp; Add</button>
-          <button type="button" class="btn-secondary" id="btn-create-monster" title="Create a custom monster for your bestiary">Create Monster</button>
-        </div>
-
-        <div class="stat-block" id="selected-stat-block" aria-live="polite"></div>
-      </section>
-    </div>
-
-    <section class="panel" aria-labelledby="pc-heading" style="margin-top: 1.25rem;">
-      <h2 class="panel-title" id="pc-heading">
-        Player Character Compendium
-        <span>Saved in this browser</span>
-      </h2>
-
-      <div class="pc-actions">
-        <button type="button" class="btn-secondary" id="btn-create-pc" title="Create a new player character in the compendium">Add Character</button>
-        <button type="button" class="btn-secondary" id="btn-edit-pc" disabled title="Edit the selected player character">Edit Selected</button>
-        <div class="field">
-          <label for="pc-init-total">Init Total</label>
-          <input type="number" id="pc-init-total" placeholder="or roll" step="1" />
-        </div>
-        <button type="button" class="btn-primary" id="btn-add-pc" disabled title="Add the selected PC to the initiative order">Add to Initiative</button>
+        </section>
       </div>
-      <p class="hint" style="margin: -0.35rem 0 0.85rem;">
-        Pick a PC below. Leave Init Total blank to roll d20 + their initiative modifier.
-      </p>
 
-      <ul class="pc-list" id="pc-list" aria-label="Saved player characters"></ul>
-      <div class="stat-block" id="selected-pc-sheet" aria-live="polite"></div>
-    </section>
-
-    <section class="panel" aria-labelledby="order-heading" style="margin-top: 1.25rem;">
-      <h2 class="panel-title" id="order-heading">Combat Order</h2>
+      <div class="stage stage-combat">
+        <p class="stage-label">Combat</p>
+        <section class="panel" aria-labelledby="order-heading">
+          <h2 class="panel-title" id="order-heading">
+            Combat
+            <span>Live table</span>
+          </h2>
 
       <div class="combat-command">
         <div class="combat-controls">
@@ -1736,7 +1846,9 @@
           </details>
         </aside>
       </div>
-    </section>
+        </section>
+      </div>
+    </div>
 
     <footer>
       Monster data via <a href="https://open5e.com" target="_blank" rel="noopener">Open5e</a>
@@ -3883,6 +3995,26 @@
         tracker.current = Math.max(0, Math.min(tracker.max, tracker.current + delta));
         viewStatBlock.innerHTML = renderPcSheetHtml(combatant.pc, { combatantId: combatant.id });
       });
+
+      var rosterTablist = document.querySelector(".roster-tabs");
+      if (rosterTablist) {
+        rosterTablist.addEventListener("click", function (e) {
+          var tab = e.target.closest('[role="tab"]');
+          if (!tab || !rosterTablist.contains(tab)) return;
+          var paneId = tab.getAttribute("aria-controls");
+          rosterTablist.querySelectorAll('[role="tab"]').forEach(function (t) {
+            var active = t === tab;
+            t.classList.toggle("is-active", active);
+            t.setAttribute("aria-selected", active ? "true" : "false");
+            t.tabIndex = active ? 0 : -1;
+          });
+          document.querySelectorAll(".roster-pane").forEach(function (pane) {
+            var active = pane.id === paneId;
+            pane.classList.toggle("is-active", active);
+            pane.hidden = !active;
+          });
+        });
+      }
 
       renderPcList();
       syncDamageTrackerCollapse();
