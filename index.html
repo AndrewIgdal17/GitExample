@@ -351,37 +351,54 @@
         background: linear-gradient(180deg, var(--gold-bright) 0%, var(--gold) 100%);
         color: #1a1408;
         box-shadow: 0 2px 12px var(--gold-glow);
+        font-weight: 700;
+        letter-spacing: 0.035em;
       }
 
       .btn-primary:hover:not(:disabled) {
-        box-shadow: 0 4px 18px var(--gold-glow);
+        box-shadow: 0 4px 20px var(--gold-glow);
       }
 
       .btn-secondary {
         flex: 1;
         min-inline-size: 120px;
-        background: var(--bg-input);
-        color: var(--text);
-        border: 1px solid var(--border-strong);
+        background: transparent;
+        color: var(--text-muted);
+        border: 1px solid var(--border);
+        font-weight: 600;
       }
 
       .btn-secondary:hover:not(:disabled) {
         border-color: var(--gold-dim);
-        color: var(--gold-bright);
+        background: var(--gold-faint);
+        color: var(--gold);
       }
 
       .btn-next {
-        flex: 1;
-        min-inline-size: 120px;
+        flex: 1.15;
+        min-inline-size: 140px;
         background: linear-gradient(180deg, var(--emerald-hover) 0%, var(--emerald) 100%);
         color: #06150e;
-        box-shadow: 0 2px 12px color-mix(in srgb, var(--emerald) 30%, transparent);
+        box-shadow: 0 2px 14px color-mix(in srgb, var(--emerald) 34%, transparent);
+        font-weight: 700;
+        letter-spacing: 0.035em;
+      }
+
+      .btn-next:hover:not(:disabled) {
+        box-shadow: 0 4px 20px color-mix(in srgb, var(--emerald) 42%, transparent);
+      }
+
+      :is(#btn-add, #btn-roll-add, #btn-add-pc) {
+        flex: 1.15;
       }
 
       .btn-danger {
+        flex: 0 1 auto;
+        min-inline-size: 0;
         background: transparent;
         color: var(--crimson);
         border: 1px solid var(--crimson-border);
+        font-weight: 600;
       }
 
       .btn-danger:hover:not(:disabled) {
@@ -449,9 +466,19 @@
         border-block-end: none;
       }
 
-      :is(.search-item:hover, .search-item:focus) {
+      .search-item:hover,
+      .search-item.is-active,
+      .search-item[aria-selected="true"] {
         background: var(--bg-row-hover);
         color: var(--gold-bright);
+      }
+
+      .search-item:focus-visible {
+        outline: 2px solid var(--gold-bright);
+        outline-offset: -2px;
+        background: var(--bg-row-hover);
+        color: var(--gold-bright);
+        box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 35%, transparent);
       }
 
       .search-item .meta {
@@ -652,8 +679,31 @@
         font-style: italic;
       }
 
-      .combat-controls {
+      .combat-command {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
         margin-block-end: var(--space-3);
+      }
+
+      @container panel (min-width: 640px) {
+        .combat-command {
+          position: sticky;
+          inset-block-start: 0;
+          z-index: 12;
+          margin-inline: calc(-1 * var(--panel-pad));
+          padding-block: var(--space-2) var(--space-3);
+          padding-inline: var(--panel-pad);
+          background: color-mix(in srgb, var(--bg-panel) 92%, transparent);
+          border-block-end: 1px solid var(--border);
+          box-shadow: 0 10px 24px color-mix(in srgb, black 28%, transparent);
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+        }
+      }
+
+      .combat-controls {
+        margin-block-end: 0;
       }
 
       .turn-badge {
@@ -663,25 +713,55 @@
         gap: var(--space-2);
         padding-block: 0.65rem;
         padding-inline: 0.9rem;
-        margin-block-end: var(--space-3);
+        margin-block-end: 0;
         background: var(--gold-faint);
         border: 1px solid color-mix(in srgb, var(--gold) 25%, transparent);
         border-radius: var(--radius-sm);
         font-size: 0.9rem;
         color: var(--text-muted);
         min-block-size: 2.75rem;
-        transition: background var(--ease), border-color var(--ease), color var(--ease);
+        transition: background var(--ease), border-color var(--ease), color var(--ease), box-shadow var(--ease);
       }
 
       .turn-badge.active {
-        background: var(--active-glow);
-        border-color: var(--active-border);
-        color: var(--gold-bright);
+        background: linear-gradient(
+          135deg,
+          color-mix(in srgb, var(--gold) 16%, var(--bg-row)),
+          color-mix(in srgb, var(--gold) 8%, var(--bg-panel))
+        );
+        border-color: var(--gold);
+        border-inline-start: 4px solid var(--gold-bright);
+        color: var(--text);
+        box-shadow:
+          inset 0 0 0 1px color-mix(in srgb, var(--gold) 22%, transparent),
+          0 0 28px color-mix(in srgb, var(--gold) 14%, transparent);
+      }
+
+      .turn-badge.active > span:first-child {
+        font-size: 0;
+        line-height: 1;
+        flex-shrink: 0;
+      }
+
+      .turn-badge.active > span:first-child::after {
+        content: "CURRENT TURN";
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--gold);
+        font-family: var(--font-display);
       }
 
       .turn-badge strong {
         font-family: var(--font-display);
         color: var(--gold-bright);
+      }
+
+      .turn-badge.active strong {
+        font-size: clamp(1rem, 2.5vw, 1.12rem);
+        color: var(--gold-bright);
+        text-shadow: 0 0 18px var(--gold-glow);
       }
 
       .initiative-list,
@@ -745,6 +825,14 @@
         color: #1a1408;
       }
 
+      .combatant.hp-flash-damage {
+        animation: hpFlashDamage 0.6s var(--ease-out);
+      }
+
+      .combatant.hp-flash-heal {
+        animation: hpFlashHeal 0.6s var(--ease-out);
+      }
+
       .combatant:has(.hp-value.low) .hp-value {
         color: var(--crimson-hover);
       }
@@ -791,7 +879,7 @@
       }
 
       .damage-source-bar {
-        margin-block-end: 0.85rem;
+        margin-block-end: 0;
         padding-block: 0.75rem;
         padding-inline: 0.85rem;
         background: var(--bg-row);
@@ -829,6 +917,16 @@
       .hp-edit-row {
         align-items: center;
         gap: 0.4rem;
+        flex-wrap: wrap;
+      }
+
+      .hp-edit-row::after {
+        content: "Amount: positive = damage, negative = healing. Press Enter to apply.";
+        flex: 1 1 100%;
+        font-size: 0.72rem;
+        color: var(--text-muted);
+        line-height: 1.35;
+        margin-block-start: 0.1rem;
       }
 
       .hp-edit-row :is(input[type="number"], select) {
@@ -898,6 +996,29 @@
         color: var(--gold-bright);
       }
 
+      :is(
+        .hp-quick button,
+        .btn-remove,
+        .charge-tracker button,
+        .btn-ghost,
+        .btn-dmg,
+        .btn-heal,
+        .btn-danger,
+        .btn-secondary
+      ):focus-visible {
+        outline: 2px solid var(--gold-bright);
+        outline-offset: 2px;
+        box-shadow: 0 0 0 3px var(--gold-soft);
+      }
+
+      :is(.btn-primary, .btn-next):focus-visible {
+        outline: 2px solid var(--gold-bright);
+        outline-offset: 2px;
+        box-shadow:
+          0 0 0 3px var(--gold-soft),
+          0 2px 14px var(--gold-glow);
+      }
+
       .damage-tracker {
         position: sticky;
         inset-block-start: 1rem;
@@ -910,6 +1031,12 @@
         overflow: hidden;
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
+      }
+
+      @container panel (max-width: 719px) {
+        .damage-tracker {
+          position: static;
+        }
       }
 
       .damage-tracker-header {
@@ -928,6 +1055,47 @@
         letter-spacing: 0.1em;
         text-transform: uppercase;
         color: var(--gold);
+      }
+
+      .damage-tracker-collapse > summary {
+        display: none;
+        list-style: none;
+        cursor: pointer;
+        padding-block: 0.65rem;
+        padding-inline: 0.85rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--gold);
+        border-block-end: 1px solid var(--border);
+        align-items: center;
+        gap: var(--space-2);
+      }
+
+      .damage-tracker-collapse > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .damage-tracker-collapse > summary::before {
+        content: "▸";
+        display: inline-block;
+        margin-inline-end: 0.35rem;
+        transition: transform var(--ease);
+      }
+
+      .damage-tracker-collapse[open] > summary::before {
+        transform: rotate(90deg);
+      }
+
+      .damage-tracker-collapse.is-mobile > summary {
+        display: flex;
+      }
+
+      .damage-tracker-collapse {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-block-size: 0;
+        overflow: hidden;
       }
 
       .damage-totals {
@@ -1093,18 +1261,25 @@
         grid-column: 1 / -1;
         font-family: var(--font-display);
         font-size: 0.78rem;
-        letter-spacing: 0.1em;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: var(--gold);
-        margin-block-start: 0.5rem;
-        padding-block-start: 0.75rem;
-        border-block-start: 1px solid var(--border);
+        color: var(--gold-bright);
+        margin-block-start: var(--space-4);
+        margin-block-end: var(--space-1);
+        padding-block: 0.55rem 0.4rem;
+        padding-inline: 0.7rem;
+        border-block-start: none;
+        border-inline-start: 3px solid var(--gold);
+        border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+        background: linear-gradient(
+          90deg,
+          color-mix(in srgb, var(--gold) 14%, transparent),
+          transparent 78%
+        );
       }
 
-      .form-section-title:first-child {
+      :is(.form-section-title:first-child, .form-section-title:first-of-type) {
         margin-block-start: 0;
-        padding-block-start: 0;
-        border-block-start: none;
       }
 
       .pc-list {
@@ -1315,6 +1490,32 @@
         50% { box-shadow: 0 0 16px 2px var(--gold-glow); }
       }
 
+      @keyframes hpFlashDamage {
+        0%, 100% {
+          border-color: var(--border);
+          box-shadow: none;
+        }
+        40% {
+          border-color: var(--crimson-hover);
+          box-shadow:
+            0 0 0 2px color-mix(in srgb, var(--crimson) 38%, transparent),
+            0 0 18px color-mix(in srgb, var(--crimson) 22%, transparent);
+        }
+      }
+
+      @keyframes hpFlashHeal {
+        0%, 100% {
+          border-color: var(--border);
+          box-shadow: none;
+        }
+        40% {
+          border-color: var(--emerald-hover);
+          box-shadow:
+            0 0 0 2px color-mix(in srgb, var(--emerald) 38%, transparent),
+            0 0 18px color-mix(in srgb, var(--emerald) 22%, transparent);
+        }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -1323,6 +1524,16 @@
           animation-iteration-count: 1 !important;
           transition-duration: 0.01ms !important;
           scroll-behavior: auto !important;
+        }
+
+        .combatant.hp-flash-damage {
+          border-color: var(--crimson-border);
+          box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--crimson) 30%, transparent);
+        }
+
+        .combatant.hp-flash-heal {
+          border-color: var(--emerald-border);
+          box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--emerald) 30%, transparent);
         }
       }
     }
@@ -1338,6 +1549,45 @@
 
       .charge-row {
         grid-template-columns: 1fr 1fr;
+      }
+
+      .combat-command {
+        gap: var(--space-2);
+        margin-block-end: var(--space-2);
+      }
+
+      .turn-badge {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--space-1);
+        min-block-size: 0;
+        padding-block: 0.75rem;
+      }
+
+      .turn-badge.active {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .combat-layout {
+        gap: var(--space-2);
+      }
+
+      .damage-tracker {
+        position: static;
+        max-block-size: min(50vh, 360px);
+      }
+
+      .combatant {
+        padding-block: 0.75rem;
+        padding-inline: 0.85rem;
+        gap: 0.5rem 0.65rem;
+      }
+
+      .init-score {
+        font-size: 1.1rem;
+        min-inline-size: 2.25rem;
       }
     }
 
@@ -1384,7 +1634,7 @@
             <span class="hint">Required for characters</span>
           </div>
           <div class="btn-row full" style="grid-column: 1 / -1; margin-top: 0.25rem;">
-            <button type="submit" class="btn-primary" id="btn-add">Add to Initiative</button>
+            <button type="submit" class="btn-primary" id="btn-add" title="Add this character to the initiative order">Add to Initiative</button>
           </div>
         </form>
       </section>
@@ -1407,8 +1657,8 @@
             <label for="monster-qty">Qty</label>
             <input type="number" id="monster-qty" min="1" max="20" value="1" />
           </div>
-          <button type="button" class="btn-primary" id="btn-roll-add" disabled>Roll &amp; Add</button>
-          <button type="button" class="btn-secondary" id="btn-create-monster">Create Monster</button>
+          <button type="button" class="btn-primary" id="btn-roll-add" disabled title="Roll initiative and add selected monsters to combat">Roll &amp; Add</button>
+          <button type="button" class="btn-secondary" id="btn-create-monster" title="Create a custom monster for your bestiary">Create Monster</button>
         </div>
 
         <div class="stat-block" id="selected-stat-block" aria-live="polite"></div>
@@ -1422,13 +1672,13 @@
       </h2>
 
       <div class="pc-actions">
-        <button type="button" class="btn-secondary" id="btn-create-pc">Add Character</button>
-        <button type="button" class="btn-secondary" id="btn-edit-pc" disabled>Edit Selected</button>
+        <button type="button" class="btn-secondary" id="btn-create-pc" title="Create a new player character in the compendium">Add Character</button>
+        <button type="button" class="btn-secondary" id="btn-edit-pc" disabled title="Edit the selected player character">Edit Selected</button>
         <div class="field">
           <label for="pc-init-total">Init Total</label>
           <input type="number" id="pc-init-total" placeholder="or roll" step="1" />
         </div>
-        <button type="button" class="btn-primary" id="btn-add-pc" disabled>Add to Initiative</button>
+        <button type="button" class="btn-primary" id="btn-add-pc" disabled title="Add the selected PC to the initiative order">Add to Initiative</button>
       </div>
       <p class="hint" style="margin: -0.35rem 0 0.85rem;">
         Pick a PC below. Leave Init Total blank to roll d20 + their initiative modifier.
@@ -1441,25 +1691,27 @@
     <section class="panel" aria-labelledby="order-heading" style="margin-top: 1.25rem;">
       <h2 class="panel-title" id="order-heading">Combat Order</h2>
 
-      <div class="combat-controls">
-        <button type="button" class="btn-next" id="btn-next" disabled>Next Turn</button>
-        <button type="button" class="btn-danger" id="btn-clear" disabled>Clear All</button>
-      </div>
-
-      <div class="turn-badge" id="turn-badge" aria-live="polite">
-        <span>Awaiting combatants…</span>
-      </div>
-
-      <div class="damage-source-bar">
-        <div class="field">
-          <label for="damage-source">Damage dealt by</label>
-          <select id="damage-source">
-            <option value="">— Unknown / none —</option>
-          </select>
+      <div class="combat-command">
+        <div class="combat-controls">
+          <button type="button" class="btn-next" id="btn-next" disabled title="Advance to the next turn in initiative order">Next Turn</button>
+          <button type="button" class="btn-danger" id="btn-clear" disabled title="Remove all combatants and reset combat">Clear All</button>
         </div>
-        <span class="hint" style="flex: 1 1 180px; padding-bottom: 0.35rem;">
-          Defaults to the active turn. Used for the shared damage tracker.
-        </span>
+
+        <div class="turn-badge" id="turn-badge" aria-live="polite">
+          <span>Awaiting combatants…</span>
+        </div>
+
+        <div class="damage-source-bar">
+          <div class="field">
+            <label for="damage-source">Damage dealt by</label>
+            <select id="damage-source" title="Who dealt damage for the shared damage log (defaults to active turn)">
+              <option value="">— Unknown / none —</option>
+            </select>
+          </div>
+          <span class="hint" style="flex: 1 1 180px; padding-bottom: 0.35rem;">
+            Defaults to the active turn. Used for the shared damage tracker.
+          </span>
+        </div>
       </div>
 
       <div class="combat-layout">
@@ -1468,12 +1720,20 @@
         <aside class="damage-tracker" aria-label="Combat damage tracker">
           <div class="damage-tracker-header">
             <h3>Damage Tracker</h3>
-            <button type="button" class="btn-ghost" id="btn-clear-log">Clear Log</button>
+            <button type="button" class="btn-ghost" id="btn-clear-log" title="Clear the damage log and totals">Clear Log</button>
           </div>
-          <div class="damage-totals" id="damage-totals">
-            <p class="damage-log-empty">No damage recorded yet.</p>
-          </div>
-          <ul class="damage-log" id="damage-log"></ul>
+          <details class="damage-tracker-collapse" id="damage-tracker-collapse" open>
+            <summary>Show damage log &amp; totals</summary>
+            <div class="damage-totals" id="damage-totals">
+              <h4>Damage Dealt</h4>
+              <ul><li><span>—</span><span class="amt">0</span></li></ul>
+              <h4>Damage Taken</h4>
+              <ul><li><span>—</span><span class="amt">0</span></li></ul>
+              <h4>Healing</h4>
+              <ul><li><span>—</span><span class="amt">0</span></li></ul>
+            </div>
+            <ul class="damage-log" id="damage-log"></ul>
+          </details>
         </aside>
       </div>
     </section>
@@ -1495,6 +1755,8 @@
           <label for="c-name">Name</label>
           <input type="text" id="c-name" required maxlength="60" placeholder="Shadow Wolf" />
         </div>
+
+        <div class="form-section-title">Profile</div>
         <div class="field">
           <label for="c-size">Size</label>
           <select id="c-size">
@@ -1514,6 +1776,8 @@
           <label for="c-alignment">Alignment</label>
           <input type="text" id="c-alignment" placeholder="unaligned" value="unaligned" />
         </div>
+
+        <div class="form-section-title">Combat Statistics</div>
         <div class="field">
           <label for="c-ac">Armor Class</label>
           <input type="number" id="c-ac" min="1" max="30" value="13" required />
@@ -1526,6 +1790,8 @@
           <label for="c-cr">Challenge Rating</label>
           <input type="text" id="c-cr" value="1" placeholder="1/2, 1, 5…" />
         </div>
+
+        <div class="form-section-title">Ability Scores</div>
         <div class="field">
           <label for="c-str">STR</label>
           <input type="number" id="c-str" min="1" max="30" value="10" />
@@ -1550,6 +1816,8 @@
           <label for="c-cha">CHA</label>
           <input type="number" id="c-cha" min="1" max="30" value="6" />
         </div>
+
+        <div class="form-section-title">Movement &amp; Senses</div>
         <div class="field" style="grid-column: 1 / -1;">
           <label for="c-speed">Speed</label>
           <input type="text" id="c-speed" value="30 ft." placeholder="30 ft., fly 60 ft." />
@@ -1562,6 +1830,8 @@
           <label for="c-languages">Languages</label>
           <input type="text" id="c-languages" value="—" />
         </div>
+
+        <div class="form-section-title">Defenses</div>
         <div class="field" style="grid-column: 1 / -1;">
           <label for="c-vulnerabilities">Damage Vulnerabilities</label>
           <input type="text" id="c-vulnerabilities" placeholder="e.g. fire; radiant" />
@@ -1578,6 +1848,8 @@
           <label for="c-condition-immunities">Condition Immunities</label>
           <input type="text" id="c-condition-immunities" placeholder="e.g. charmed, frightened, poisoned" />
         </div>
+
+        <div class="form-section-title">Traits &amp; Actions</div>
         <div class="field" style="grid-column: 1 / -1;">
           <label for="c-traits">Special Abilities / Traits</label>
           <textarea id="c-traits" placeholder="Pack Tactics: The wolf has advantage on attack rolls against a creature if at least one of the wolf's allies is within 5 feet of the creature and the ally isn't incapacitated."></textarea>
@@ -1879,7 +2151,11 @@
       var selectedPc = null;
       var searchTimer = null;
       var searchSeq = 0;
+      var searchActiveIndex = -1;
       var chargeRowCounter = 0;
+      /** @type {Record<string, number>} */
+      var hpFlashTimers = {};
+      var damageTrackerWasWide = null;
 
       var form = document.getElementById("add-form");
       var nameInput = document.getElementById("name");
@@ -1915,6 +2191,8 @@
       var damageSourceSelect = document.getElementById("damage-source");
       var damageTotalsEl = document.getElementById("damage-totals");
       var damageLogEl = document.getElementById("damage-log");
+      var damageTrackerCollapse = document.getElementById("damage-tracker-collapse");
+      var orderPanel = document.querySelector('[aria-labelledby="order-heading"]');
 
       function rollD20() {
         return Math.floor(Math.random() * 20) + 1;
@@ -1954,6 +2232,76 @@
         showToast._t = setTimeout(function () {
           toastEl.classList.remove("show");
         }, 2400);
+      }
+
+      function isNarrowDamageTracker() {
+        if (orderPanel) return orderPanel.clientWidth < 720;
+        return window.matchMedia("(max-width: 640px)").matches;
+      }
+
+      function syncDamageTrackerCollapse() {
+        if (!damageTrackerCollapse) return;
+        var narrow = isNarrowDamageTracker();
+        damageTrackerCollapse.classList.toggle("is-mobile", narrow);
+        if (!narrow) {
+          damageTrackerCollapse.setAttribute("open", "");
+        } else if (damageTrackerWasWide === true || damageTrackerWasWide === null) {
+          damageTrackerCollapse.removeAttribute("open");
+        }
+        damageTrackerWasWide = !narrow;
+      }
+
+      function flashHpFeedback(targetId, kind) {
+        if (hpFlashTimers[targetId]) {
+          clearTimeout(hpFlashTimers[targetId]);
+          delete hpFlashTimers[targetId];
+        }
+        var row = listEl.querySelector('.combatant[data-id="' + targetId + '"]');
+        if (!row) return;
+        var cls = kind === "heal" ? "hp-flash-heal" : "hp-flash-damage";
+        row.classList.remove("hp-flash-damage", "hp-flash-heal");
+        void row.offsetWidth;
+        row.classList.add(cls);
+        hpFlashTimers[targetId] = window.setTimeout(function () {
+          var current = listEl.querySelector('.combatant[data-id="' + targetId + '"]');
+          if (current) current.classList.remove(cls);
+          delete hpFlashTimers[targetId];
+        }, 600);
+      }
+
+      function damageTrackerZeroRow() {
+        return '<li><span>—</span><span class="amt">0</span></li>';
+      }
+
+      function getVisibleSearchItems() {
+        return Array.prototype.slice.call(searchResults.querySelectorAll(".search-item"));
+      }
+
+      function updateSearchHighlight(moveFocus) {
+        var items = getVisibleSearchItems();
+        items.forEach(function (btn, i) {
+          var active = i === searchActiveIndex;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+          if (active) {
+            if (moveFocus) btn.focus({ preventScroll: true });
+            btn.scrollIntoView({ block: "nearest" });
+          }
+        });
+        if (searchActiveIndex >= 0 && items[searchActiveIndex]) {
+          monsterSearch.setAttribute("aria-activedescendant", items[searchActiveIndex].id);
+        } else {
+          monsterSearch.removeAttribute("aria-activedescendant");
+        }
+      }
+
+      function resetSearchHighlight() {
+        searchActiveIndex = -1;
+        monsterSearch.removeAttribute("aria-activedescendant");
+        getVisibleSearchItems().forEach(function (btn) {
+          btn.classList.remove("is-active");
+          btn.setAttribute("aria-selected", "false");
+        });
       }
 
       function loadCustomMonsters() {
@@ -2242,9 +2590,9 @@
             .map(function (c, i) {
               var controls = combatantId
                 ? '<div class="charge-controls">' +
-                    '<button type="button" data-charge-combatant="' + combatantId + '" data-charge-idx="' + i + '" data-delta="-1">−</button>' +
+                    '<button type="button" data-charge-combatant="' + combatantId + '" data-charge-idx="' + i + '" data-delta="-1" title="Use one charge">−</button>' +
                     "<span>" + c.current + " / " + c.max + "</span>" +
-                    '<button type="button" data-charge-combatant="' + combatantId + '" data-charge-idx="' + i + '" data-delta="1">+</button>' +
+                    '<button type="button" data-charge-combatant="' + combatantId + '" data-charge-idx="' + i + '" data-delta="1" title="Restore one charge">+</button>' +
                   "</div>"
                 : "<span>" + c.current + " / " + c.max + "</span>";
               return (
@@ -2585,6 +2933,8 @@
         btnRollAdd.disabled = false;
         monsterSearch.value = monster.name;
         searchResults.classList.remove("open");
+        monsterSearch.setAttribute("aria-expanded", "false");
+        resetSearchHighlight();
         searchStatus.textContent =
           "Selected " + monster.name + " · init " + formatMod(monster.initiativeMod) +
           " · AC " + monster.armor_class + " · HP " + monster.hit_points;
@@ -2601,13 +2951,15 @@
         if (!items.length) {
           searchResults.innerHTML = "";
           searchResults.classList.remove("open");
+          monsterSearch.setAttribute("aria-expanded", "false");
+          resetSearchHighlight();
           return;
         }
 
         searchResults.innerHTML = items
           .map(function (m, i) {
             return (
-              '<button type="button" class="search-item" role="option" data-idx="' + i + '">' +
+              '<button type="button" class="search-item" role="option" id="search-option-' + i + '" data-idx="' + i + '" tabindex="-1" aria-selected="false">' +
                 "<span>" + escapeHtml(m.name) +
                 (m.isCustom ? ' <span class="badge-custom">Custom</span>' : "") +
                 "</span>" +
@@ -2620,12 +2972,17 @@
 
         searchResults._items = items;
         searchResults.classList.add("open");
+        monsterSearch.setAttribute("aria-expanded", "true");
+        searchActiveIndex = -1;
+        updateSearchHighlight(false);
       }
 
       async function searchMonsters(query) {
         var q = query.trim();
         if (q.length < 2) {
           searchResults.classList.remove("open");
+          monsterSearch.setAttribute("aria-expanded", "false");
+          resetSearchHighlight();
           searchStatus.textContent = "Type at least 2 characters to search.";
           return;
         }
@@ -2668,6 +3025,8 @@
         if (!merged.length) {
           searchStatus.textContent = 'No monsters found for "' + q + '".';
           searchResults.classList.remove("open");
+          monsterSearch.setAttribute("aria-expanded", "false");
+          resetSearchHighlight();
           return;
         }
 
@@ -2750,7 +3109,10 @@
 
       function renderDamageTracker() {
         if (!damageLog.length) {
-          damageTotalsEl.innerHTML = '<p class="damage-log-empty">No damage recorded yet.</p>';
+          damageTotalsEl.innerHTML =
+            "<h4>Damage Dealt</h4><ul>" + damageTrackerZeroRow() + "</ul>" +
+            "<h4>Damage Taken</h4><ul>" + damageTrackerZeroRow() + "</ul>" +
+            "<h4>Healing</h4><ul>" + damageTrackerZeroRow() + "</ul>";
           damageLogEl.innerHTML =
             '<li class="damage-log-empty">HP changes will appear here for everyone at the table.</li>';
           return;
@@ -2758,10 +3120,14 @@
 
         var dealt = {};
         var taken = {};
+        var healed = {};
         var byType = {};
 
         damageLog.forEach(function (entry) {
-          if (entry.kind !== "damage") return;
+          if (entry.kind === "heal") {
+            healed[entry.targetName] = (healed[entry.targetName] || 0) + entry.amount;
+            return;
+          }
           if (entry.sourceName) {
             dealt[entry.sourceName] = (dealt[entry.sourceName] || 0) + entry.amount;
           }
@@ -2771,7 +3137,7 @@
 
         function totalsList(map) {
           var keys = Object.keys(map).sort(function (a, b) { return map[b] - map[a]; });
-          if (!keys.length) return '<li><span class="damage-log-empty">—</span></li>';
+          if (!keys.length) return damageTrackerZeroRow();
           return keys
             .map(function (k) {
               return (
@@ -2784,6 +3150,7 @@
         damageTotalsEl.innerHTML =
           "<h4>Damage Dealt</h4><ul>" + totalsList(dealt) + "</ul>" +
           "<h4>Damage Taken</h4><ul>" + totalsList(taken) + "</ul>" +
+          "<h4>Healing</h4><ul>" + totalsList(healed) + "</ul>" +
           "<h4>By Type</h4><ul>" + totalsList(byType) + "</ul>";
 
         damageLogEl.innerHTML = damageLog
@@ -2886,10 +3253,11 @@
         };
 
         render();
+        flashHpFeedback(targetId, kind);
         showToast(
           kind === "heal"
             ? target.name + " +" + amount + " HP"
-            : target.name + " −" + amount + " " + dmgType + defenseNote
+            : target.name + " −" + amount + " " + dmgType
         );
       }
 
@@ -2934,8 +3302,11 @@
               var draft = hpDraft[c.id] || { amount: "", type: "slashing" };
               var quickBtns = QUICK_HP.map(function (n) {
                 var label = n > 0 ? "+" + n : String(n);
+                var quickTitle = n > 0
+                  ? "Apply " + n + " damage"
+                  : "Heal " + Math.abs(n) + " HP";
                 return (
-                  '<button type="button" data-hp-quick="' + c.id + '" data-quick="' + n + '">' +
+                  '<button type="button" data-hp-quick="' + c.id + '" data-quick="' + n + '" title="' + escapeAttr(quickTitle) + '">' +
                   label +
                   "</button>"
                 );
@@ -2947,7 +3318,7 @@
                     c.currentHp + " / " + c.maxHp + " HP" +
                   "</div>" +
                   '<div class="hp-edit-row">' +
-                    '<input type="number" class="hp-amount" min="1" step="1" placeholder="Amt" value="' +
+                    '<input type="number" class="hp-amount" min="1" step="1" placeholder="± amount" value="' +
                       escapeAttr(draft.amount) +
                     '" aria-label="HP amount for ' + escapeAttr(c.name) + '" />' +
                     '<select class="hp-type" aria-label="Damage type for ' + escapeAttr(c.name) + '">' +
@@ -2965,14 +3336,14 @@
                 '<span class="rank">' + (i + 1) + "</span>" +
                 '<div class="combatant-info">' +
                   '<button type="button" class="combatant-name' + (hasSheet ? " has-stats" : "") + '"' +
-                    (hasSheet ? ' data-view="' + c.id + '"' : "") + ">" +
+                    (hasSheet ? ' data-view="' + c.id + '" title="Open stat sheet"' : "") + ">" +
                     escapeHtml(c.name) +
                   "</button>" +
                   '<div class="combatant-meta">' + meta + "</div>" +
                   hpHtml +
                 "</div>" +
                 '<span class="init-score" title="Initiative">' + c.initiative + "</span>" +
-                '<button type="button" class="btn-remove" data-remove="' + c.id + '" aria-label="Remove ' + escapeAttr(c.name) + '">&times;</button>' +
+                '<button type="button" class="btn-remove" data-remove="' + c.id + '" aria-label="Remove ' + escapeAttr(c.name) + '" title="Remove from initiative">&times;</button>' +
               "</li>"
             );
           })
@@ -3041,6 +3412,11 @@
       });
 
       /* —— Monster search —— */
+      monsterSearch.setAttribute("role", "combobox");
+      monsterSearch.setAttribute("aria-autocomplete", "list");
+      monsterSearch.setAttribute("aria-controls", "search-results");
+      monsterSearch.setAttribute("aria-expanded", "false");
+
       monsterSearch.addEventListener("input", function () {
         clearTimeout(searchTimer);
         var q = monsterSearch.value;
@@ -3052,6 +3428,48 @@
       monsterSearch.addEventListener("focus", function () {
         if (searchResults._items && searchResults._items.length) {
           searchResults.classList.add("open");
+          monsterSearch.setAttribute("aria-expanded", "true");
+        }
+      });
+
+      monsterSearch.addEventListener("keydown", function (e) {
+        var items = getVisibleSearchItems();
+        var open = searchResults.classList.contains("open") && items.length > 0;
+
+        if (e.key === "ArrowDown" && open) {
+          e.preventDefault();
+          searchActiveIndex = searchActiveIndex < items.length - 1 ? searchActiveIndex + 1 : 0;
+          updateSearchHighlight(true);
+          return;
+        }
+
+        if (e.key === "ArrowUp" && open) {
+          e.preventDefault();
+          if (searchActiveIndex <= 0) {
+            searchActiveIndex = items.length - 1;
+          } else {
+            searchActiveIndex -= 1;
+          }
+          updateSearchHighlight(true);
+          return;
+        }
+
+        if (e.key === "Enter" && open) {
+          e.preventDefault();
+          if (searchActiveIndex < 0) return;
+          var picked = searchResults._items && searchResults._items[searchActiveIndex];
+          if (picked) selectMonster(picked);
+          return;
+        }
+
+        if (e.key === "Escape") {
+          if (open) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          searchResults.classList.remove("open");
+          monsterSearch.setAttribute("aria-expanded", "false");
+          resetSearchHighlight();
         }
       });
 
@@ -3059,6 +3477,8 @@
         var btn = e.target.closest(".search-item");
         if (!btn) return;
         var idx = parseInt(btn.getAttribute("data-idx"), 10);
+        searchActiveIndex = idx;
+        updateSearchHighlight(false);
         var item = searchResults._items && searchResults._items[idx];
         if (item) selectMonster(item);
       });
@@ -3066,6 +3486,8 @@
       document.addEventListener("click", function (e) {
         if (!e.target.closest(".search-wrap")) {
           searchResults.classList.remove("open");
+          monsterSearch.setAttribute("aria-expanded", "false");
+          resetSearchHighlight();
         }
       });
 
@@ -3330,7 +3752,11 @@
           closeModal(createModal);
           closeModal(viewModal);
           closeModal(pcModal);
-          searchResults.classList.remove("open");
+          if (searchResults.classList.contains("open")) {
+            searchResults.classList.remove("open");
+            monsterSearch.setAttribute("aria-expanded", "false");
+            resetSearchHighlight();
+          }
         }
       });
 
@@ -3459,6 +3885,8 @@
       });
 
       renderPcList();
+      syncDamageTrackerCollapse();
+      window.addEventListener("resize", syncDamageTrackerCollapse);
       render();
       nameInput.focus();
     })();
