@@ -889,6 +889,102 @@
         border-radius: var(--radius-sm);
       }
 
+      .empty-state .btn-primary {
+        margin-block-start: var(--space-3);
+      }
+
+      .encounter-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--space-2);
+        align-items: flex-end;
+        padding-block: 0.5rem 0;
+        border-block-start: 1px solid var(--border);
+        margin-block-start: var(--space-2);
+      }
+
+      .encounter-bar .field {
+        flex: 1 1 140px;
+        min-inline-size: 0;
+      }
+
+      .encounter-bar select {
+        font-size: 0.88rem;
+      }
+
+      .encounter-bar :is(.btn-secondary, .btn-ghost) {
+        padding-inline: 0.85rem;
+      }
+
+      .sheet-details {
+        margin-block-start: var(--space-3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--ink-soft);
+      }
+
+      .sheet-details > summary {
+        cursor: pointer;
+        padding-block: 0.65rem;
+        padding-inline: 0.85rem;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--gold);
+        list-style: none;
+      }
+
+      .sheet-details > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .sheet-details > summary::before {
+        content: "▸";
+        display: inline-block;
+        margin-inline-end: 0.35rem;
+        transition: transform var(--ease);
+      }
+
+      .sheet-details[open] > summary::before {
+        transform: rotate(90deg);
+      }
+
+      .sheet-details .sheet-full {
+        padding-block: 0 0.85rem;
+        padding-inline: 0.85rem;
+      }
+
+      .roster-summary .summary-actions {
+        margin-block-start: 0.65rem;
+        font-size: 0.85rem;
+      }
+
+      .roster-summary .summary-actions h4 {
+        font-family: var(--font-display);
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-block-end: 0.35rem;
+      }
+
+      .summary-action {
+        margin-block-end: 0.35rem;
+      }
+
+      .summary-action .aname {
+        font-weight: 700;
+        font-style: italic;
+      }
+
+      .btn-delete-list {
+        color: var(--crimson);
+      }
+
+      .btn-delete-list:hover:not(:disabled) {
+        color: var(--crimson-hover);
+        background: var(--crimson-soft);
+      }
+
       .combatant {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -943,10 +1039,6 @@
         color: var(--text-muted);
         inline-size: 1.5rem;
         text-align: center;
-      }
-
-      .combatant-info {
-        min-inline-size: 0;
       }
 
       .combatant-name {
@@ -1749,6 +1841,7 @@
                   <div class="pc-actions">
                     <button type="button" class="btn-secondary" id="btn-create-pc" title="Create a new player character in the compendium">Add Character</button>
                     <button type="button" class="btn-secondary" id="btn-edit-pc" disabled title="Edit the selected player character">Edit</button>
+                    <button type="button" class="btn-danger" id="btn-delete-pc" disabled title="Delete the selected player character from the compendium">Delete</button>
                     <div class="field">
                       <label for="pc-init-total">Init Total</label>
                       <input type="number" id="pc-init-total" placeholder="or roll" step="1" />
@@ -1783,6 +1876,7 @@
                     </div>
                     <button type="button" class="btn-primary" id="btn-roll-add" disabled title="Roll initiative and add selected monsters to combat">Roll into Combat</button>
                     <button type="button" class="btn-secondary" id="btn-create-monster" title="Create a custom monster for your bestiary">Create Monster</button>
+                    <button type="button" class="btn-danger" id="btn-delete-monster" disabled title="Delete the selected custom monster from your bestiary">Delete</button>
                   </div>
                 </div>
               </div>
@@ -1841,6 +1935,18 @@
           <span class="hint" style="flex: 1 1 180px; padding-bottom: 0.35rem;">
             Defaults to the active turn. Used for the shared damage tracker.
           </span>
+        </div>
+
+        <div class="encounter-bar" aria-label="Encounter saves">
+          <div class="field shrink-pane">
+            <label for="encounter-select">Saved encounters</label>
+            <select id="encounter-select" title="Named encounter saves">
+              <option value="">— Named encounters —</option>
+            </select>
+          </div>
+          <button type="button" class="btn-secondary" id="btn-encounter-save-as" title="Save the current encounter under a name">Save as…</button>
+          <button type="button" class="btn-secondary" id="btn-encounter-load" disabled title="Load the selected named encounter">Load</button>
+          <button type="button" class="btn-ghost btn-delete-list" id="btn-encounter-delete" disabled title="Delete the selected named save">Delete</button>
         </div>
       </div>
 
@@ -2249,6 +2355,9 @@
       var OPEN5E = "https://api.open5e.com/v1/monsters/";
       var STORAGE_KEY = "dnd-initiative-custom-monsters";
       var STORAGE_KEY_PC = "dnd-initiative-player-characters";
+      var STORAGE_KEY_ENCOUNTER = "dnd-initiative-last-encounter";
+      var STORAGE_KEY_NAMED_ENCOUNTERS = "dnd-initiative-named-encounters";
+      var ENCOUNTER_SCHEMA_VERSION = 1;
       var DAMAGE_TYPES = [
         "slashing",
         "piercing",
@@ -2288,6 +2397,16 @@
       /** @type {Record<string, number>} */
       var hpFlashTimers = {};
       var damageTrackerWasWide = null;
+      var lastRosterTab = "party";
+      var encounterSaveTimer = null;
+      var restoringEncounter = false;
+
+      var btnDeletePc = document.getElementById("btn-delete-pc");
+      var btnDeleteMonster = document.getElementById("btn-delete-monster");
+      var encounterSelect = document.getElementById("encounter-select");
+      var btnEncounterSaveAs = document.getElementById("btn-encounter-save-as");
+      var btnEncounterLoad = document.getElementById("btn-encounter-load");
+      var btnEncounterDelete = document.getElementById("btn-encounter-delete");
 
       var form = document.getElementById("add-form");
       var nameInput = document.getElementById("name");
@@ -2464,6 +2583,212 @@
         localStorage.setItem(STORAGE_KEY_PC, JSON.stringify(list));
       }
 
+      function loadNamedEncounters() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY_NAMED_ENCOUNTERS);
+          var list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveNamedEncounters(list) {
+        localStorage.setItem(STORAGE_KEY_NAMED_ENCOUNTERS, JSON.stringify(list));
+      }
+
+      function buildEncounterSnapshot() {
+        return {
+          schemaVersion: ENCOUNTER_SCHEMA_VERSION,
+          combatants: combatants,
+          currentIndex: currentIndex,
+          damageLog: damageLog,
+          preferredDamageSource: preferredDamageSource,
+          idCounter: idCounter,
+          logIdCounter: logIdCounter,
+          savedAt: Date.now(),
+        };
+      }
+
+      function applyEncounterSnapshot(data) {
+        if (!data || data.schemaVersion !== ENCOUNTER_SCHEMA_VERSION || !Array.isArray(data.combatants)) {
+          return false;
+        }
+        combatants = data.combatants;
+        currentIndex = Number.isFinite(data.currentIndex) ? data.currentIndex : -1;
+        damageLog = Array.isArray(data.damageLog) ? data.damageLog : [];
+        preferredDamageSource = data.preferredDamageSource || "";
+        idCounter = Number.isFinite(data.idCounter) ? data.idCounter : combatants.length;
+        logIdCounter = Number.isFinite(data.logIdCounter) ? data.logIdCounter : damageLog.length;
+        hpDraft = {};
+        return true;
+      }
+
+      function scheduleEncounterAutosave() {
+        if (restoringEncounter) return;
+        clearTimeout(encounterSaveTimer);
+        encounterSaveTimer = setTimeout(function () {
+          try {
+            localStorage.setItem(STORAGE_KEY_ENCOUNTER, JSON.stringify(buildEncounterSnapshot()));
+          } catch (e) {
+            /* ignore quota errors */
+          }
+        }, 200);
+      }
+
+      function loadLastEncounter() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY_ENCOUNTER);
+          if (!raw) return false;
+          var data = JSON.parse(raw);
+          restoringEncounter = true;
+          var ok = applyEncounterSnapshot(data);
+          restoringEncounter = false;
+          return ok;
+        } catch (e) {
+          restoringEncounter = false;
+          return false;
+        }
+      }
+
+      function refreshEncounterSelect() {
+        if (!encounterSelect) return;
+        var selected = encounterSelect.value;
+        var named = loadNamedEncounters().slice().sort(function (a, b) {
+          return a.name.localeCompare(b.name);
+        });
+        encounterSelect.innerHTML =
+          '<option value="">— Named encounters —</option>' +
+          named
+            .map(function (entry) {
+              return (
+                '<option value="' + escapeAttr(entry.id) + '">' +
+                escapeHtml(entry.name) +
+                "</option>"
+              );
+            })
+            .join("");
+        if (selected && named.some(function (e) { return e.id === selected; })) {
+          encounterSelect.value = selected;
+        }
+        var hasSelection = !!encounterSelect.value;
+        btnEncounterLoad.disabled = !hasSelection;
+        btnEncounterDelete.disabled = !hasSelection;
+      }
+
+      function syncCombatantToRoster(combatant) {
+        if (combatant.pc && combatant.pc.id) {
+          var pcList = loadPlayerCharacters();
+          var pcIdx = pcList.findIndex(function (p) { return p.id === combatant.pc.id; });
+          if (pcIdx >= 0) {
+            if (combatant.currentHp != null) pcList[pcIdx].currentHp = combatant.currentHp;
+            if (combatant.maxHp != null) pcList[pcIdx].maxHp = combatant.maxHp;
+            if (combatant.pc.charges) {
+              pcList[pcIdx].charges = JSON.parse(JSON.stringify(combatant.pc.charges));
+            }
+            savePlayerCharacters(pcList);
+            if (selectedPc && selectedPc.id === combatant.pc.id) {
+              selectedPc = normalizePc(pcList[pcIdx]);
+              selectedPcSheet.innerHTML = renderPcDetailHtml(selectedPc);
+              selectedPcSheet.classList.add("visible");
+            }
+          }
+          return;
+        }
+
+        if (combatant.stats && combatant.stats.isCustom && combatant.stats.id) {
+          var monsterList = loadCustomMonsters();
+          var mIdx = monsterList.findIndex(function (m) { return m.id === combatant.stats.id; });
+          if (mIdx >= 0) {
+            if (combatant.currentHp != null) monsterList[mIdx].currentHp = combatant.currentHp;
+            if (combatant.maxHp != null) monsterList[mIdx].hit_points = combatant.maxHp;
+            saveCustomMonsters(monsterList);
+            if (selectedMonster && selectedMonster.isCustom && selectedMonster.id === combatant.stats.id) {
+              selectedMonster = normalizeMonster(monsterList[mIdx], "Custom");
+              selectedStatBlock.innerHTML = renderMonsterDetailHtml(selectedMonster);
+              selectedStatBlock.classList.add("visible");
+              btnDeleteMonster.disabled = false;
+            }
+          }
+        }
+      }
+
+      function deletePcById(id) {
+        var list = loadPlayerCharacters();
+        var pc = list.find(function (p) { return p.id === id; });
+        if (!pc) return;
+        if (
+          !confirm(
+            'Delete "' +
+              pc.name +
+              '" from your character compendium? This cannot be undone.\n\nCharacters already in combat are not removed.'
+          )
+        ) {
+          return;
+        }
+        savePlayerCharacters(list.filter(function (p) { return p.id !== id; }));
+        if (selectedPc && selectedPc.id === id) {
+          selectedPc = null;
+          selectedPcSheet.innerHTML = "";
+          selectedPcSheet.classList.remove("visible");
+          btnAddPc.disabled = true;
+          btnEditPc.disabled = true;
+          btnDeletePc.disabled = true;
+        }
+        renderPcList();
+        showToast(pc.name + " removed from compendium.");
+      }
+
+      function deleteCustomMonsterById(id) {
+        var list = loadCustomMonsters();
+        var monster = list.find(function (m) { return m.id === id; });
+        if (!monster) return;
+        if (
+          !confirm(
+            'Delete "' +
+              monster.name +
+              '" from your bestiary? This cannot be undone.\n\nMonsters already in combat are not removed.'
+          )
+        ) {
+          return;
+        }
+        saveCustomMonsters(list.filter(function (m) { return m.id !== id; }));
+        if (selectedMonster && selectedMonster.isCustom && selectedMonster.id === id) {
+          selectedMonster = null;
+          selectedStatBlock.innerHTML = "";
+          selectedStatBlock.classList.remove("visible");
+          btnRollAdd.disabled = true;
+          btnDeleteMonster.disabled = true;
+          monsterSearch.value = "";
+          searchStatus.textContent = "Search Open5e / SRD, or your custom creatures.";
+        }
+        showToast(monster.name + " removed from bestiary.");
+      }
+
+      function switchRosterTab(tabName) {
+        var tablist = document.querySelector(".roster-tabs");
+        if (!tablist) return;
+        lastRosterTab = tabName || "party";
+        var tab = tablist.querySelector('[data-roster-tab="' + lastRosterTab + '"]');
+        if (!tab) {
+          tab = tablist.querySelector('[data-roster-tab="party"]');
+          lastRosterTab = "party";
+        }
+        if (!tab) return;
+        var paneId = tab.getAttribute("aria-controls");
+        tablist.querySelectorAll('[role="tab"]').forEach(function (t) {
+          var active = t === tab;
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", active ? "true" : "false");
+          t.tabIndex = active ? 0 : -1;
+        });
+        document.querySelectorAll(".roster-pane").forEach(function (pane) {
+          var active = pane.id === paneId;
+          pane.classList.toggle("is-active", active);
+          pane.hidden = !active;
+        });
+      }
+
       function val(id) {
         var el = document.getElementById(id);
         return el ? el.value : "";
@@ -2550,6 +2875,7 @@
           legendary_desc: raw.legendary_desc || "",
           document_title: sourceLabel || raw.document__title || "Open5e",
           isCustom: !!raw.isCustom,
+          currentHp: raw.currentHp != null ? raw.currentHp : null,
           initiativeMod: abilityMod(dex),
         };
       }
@@ -2579,14 +2905,6 @@
           (m.subtype ? " (" + m.subtype + ")" : "") +
           ", " + m.alignment;
 
-        var acText = String(m.armor_class) + (m.armor_desc ? " (" + m.armor_desc + ")" : "");
-        var hpText = String(m.hit_points) + (m.hit_dice ? " (" + m.hit_dice + ")" : "");
-        var skills = formatSkills(m.skills);
-
-        function ab(score) {
-          return formatMod(abilityMod(score));
-        }
-
         return (
           "<h3>" + escapeHtml(m.name) + "</h3>" +
           '<div class="subtitle">' + escapeHtml(typeLine) + "</div>" +
@@ -2594,9 +2912,74 @@
           '<hr class="stat-rule" />' +
           '<div class="stat-grid">' +
             '<div class="stat-pill"><span class="lbl">AC</span><span class="val">' + escapeHtml(String(m.armor_class)) + "</span></div>" +
-            '<div class="stat-pill"><span class="lbl">HP</span><span class="val">' + escapeHtml(String(m.hit_points)) + "</span></div>" +
+            '<div class="stat-pill"><span class="lbl">HP</span><span class="val">' + escapeHtml(monsterHpDisplay(m)) + "</span></div>" +
             '<div class="stat-pill"><span class="lbl">CR</span><span class="val">' + escapeHtml(String(m.challenge_rating)) + "</span></div>" +
           "</div>" +
+          renderStatBlockBodyHtml(m)
+        );
+      }
+
+      function renderActionsPreview(title, items, limit) {
+        if (!items || !items.length) return "";
+        limit = limit || 2;
+        return (
+          '<div class="summary-actions"><h4>' + escapeHtml(title) + "</h4>" +
+          items
+            .slice(0, limit)
+            .map(function (a) {
+              var desc = a.desc || "";
+              var shortDesc = desc.length > 140 ? desc.slice(0, 140) + "…" : desc;
+              return (
+                '<div class="summary-action"><span class="aname">' +
+                escapeHtml(a.name) +
+                ".</span> " +
+                escapeHtml(shortDesc) +
+                "</div>"
+              );
+            })
+            .join("") +
+          "</div>"
+        );
+      }
+
+      function monsterHpDisplay(m) {
+        var maxHp = m.hit_points != null ? m.hit_points : 10;
+        var cur = m.currentHp != null ? m.currentHp : maxHp;
+        return cur + "/" + maxHp;
+      }
+
+      function renderMonsterSummaryHtml(m) {
+        var typeLine =
+          m.size + " " + m.type +
+          (m.subtype ? " (" + m.subtype + ")" : "") +
+          ", " + m.alignment;
+
+        return (
+          '<div class="roster-summary">' +
+            "<h3>" + escapeHtml(m.name) + "</h3>" +
+            '<div class="subtitle">' + escapeHtml(typeLine) + "</div>" +
+            '<div class="source">' + escapeHtml(m.document_title) + (m.isCustom ? " · Custom" : "") + "</div>" +
+            '<div class="stat-grid">' +
+              '<div class="stat-pill"><span class="lbl">AC</span><span class="val">' + escapeHtml(String(m.armor_class)) + "</span></div>" +
+              '<div class="stat-pill"><span class="lbl">HP</span><span class="val">' + escapeHtml(monsterHpDisplay(m)) + "</span></div>" +
+              '<div class="stat-pill"><span class="lbl">CR</span><span class="val">' + escapeHtml(String(m.challenge_rating)) + "</span></div>" +
+              '<div class="stat-pill"><span class="lbl">Init</span><span class="val">' + formatMod(m.initiativeMod) + "</span></div>" +
+            "</div>" +
+            renderActionsPreview("Primary Actions", m.actions, 2) +
+          "</div>"
+        );
+      }
+
+      function renderStatBlockBodyHtml(m) {
+        var acText = String(m.armor_class) + (m.armor_desc ? " (" + m.armor_desc + ")" : "");
+        var hpText = monsterHpDisplay(m) + (m.hit_dice ? " (" + m.hit_dice + ")" : "");
+        var skills = formatSkills(m.skills);
+
+        function ab(score) {
+          return formatMod(abilityMod(score));
+        }
+
+        return (
           '<div class="stat-line"><strong>Armor Class</strong> ' + escapeHtml(acText) + "</div>" +
           '<div class="stat-line"><strong>Hit Points</strong> ' + escapeHtml(hpText) + "</div>" +
           '<div class="stat-line"><strong>Speed</strong> ' + escapeHtml(formatSpeed(m.speed)) + "</div>" +
@@ -2629,6 +3012,14 @@
           renderAbilityList("Reactions", m.reactions) +
           (m.legendary_desc ? '<div class="stat-line" style="margin-top:0.75rem;">' + escapeHtml(m.legendary_desc) + "</div>" : "") +
           renderAbilityList("Legendary Actions", m.legendary_actions)
+        );
+      }
+
+      function renderMonsterDetailHtml(m) {
+        return (
+          renderMonsterSummaryHtml(m) +
+          '<details class="sheet-details"><summary>Full stat block</summary>' +
+          '<div class="sheet-full"><hr class="stat-rule" />' + renderStatBlockBodyHtml(m) + "</div></details>"
         );
       }
 
@@ -2738,7 +3129,6 @@
 
       function renderPcSheetHtml(pc, options) {
         options = options || {};
-        var combatantId = options.combatantId || null;
         var subtitle = [
           pc.race,
           [pc.className, pc.subclass].filter(Boolean).join(" — "),
@@ -2747,6 +3137,69 @@
         ]
           .filter(Boolean)
           .join(" · ");
+
+        return (
+          "<h3>" + escapeHtml(pc.name) + "</h3>" +
+          (pc.playerName ? '<div class="subtitle">Player: ' + escapeHtml(pc.playerName) + "</div>" : "") +
+          '<div class="subtitle">' + escapeHtml(subtitle || "Player character") + "</div>" +
+          '<div class="source">Player Character Compendium' +
+            (pc.inspiration ? " · Inspiration" : "") +
+            (pc.background ? " · " + escapeHtml(pc.background) : "") +
+          "</div>" +
+          '<hr class="stat-rule" />' +
+          '<div class="stat-grid">' +
+            '<div class="stat-pill"><span class="lbl">AC</span><span class="val">' + escapeHtml(String(pc.armorClass)) + "</span></div>" +
+            '<div class="stat-pill"><span class="lbl">HP</span><span class="val">' + escapeHtml(String(pc.currentHp)) + "/" + escapeHtml(String(pc.maxHp)) + "</span></div>" +
+            '<div class="stat-pill"><span class="lbl">Init</span><span class="val">' + formatMod(pc.initiativeMod) + "</span></div>" +
+          "</div>" +
+          renderPcSheetBodyHtml(pc, options)
+        );
+      }
+
+      function renderPcSummaryHtml(pc) {
+        var subtitle = [
+          pc.race,
+          [pc.className, pc.subclass].filter(Boolean).join(" — "),
+          pc.level ? "Level " + pc.level : "",
+          pc.alignment,
+        ]
+          .filter(Boolean)
+          .join(" · ");
+
+        var attacksPreview = "";
+        if (pc.attacks && String(pc.attacks).trim()) {
+          var firstAttackLine = String(pc.attacks).trim().split("\n").filter(Boolean)[0] || "";
+          if (firstAttackLine) {
+            attacksPreview =
+              '<div class="summary-actions"><h4>Primary Actions</h4>' +
+              '<div class="summary-action">' + escapeHtml(firstAttackLine.slice(0, 160)) +
+              (firstAttackLine.length > 160 ? "…" : "") +
+              "</div></div>";
+          }
+        }
+
+        return (
+          '<div class="roster-summary">' +
+            "<h3>" + escapeHtml(pc.name) + "</h3>" +
+            (pc.playerName ? '<div class="subtitle">Player: ' + escapeHtml(pc.playerName) + "</div>" : "") +
+            '<div class="subtitle">' + escapeHtml(subtitle || "Player character") + "</div>" +
+            '<div class="source">Player Character Compendium' +
+              (pc.inspiration ? " · Inspiration" : "") +
+              (pc.background ? " · " + escapeHtml(pc.background) : "") +
+            "</div>" +
+            '<div class="stat-grid">' +
+              '<div class="stat-pill"><span class="lbl">AC</span><span class="val">' + escapeHtml(String(pc.armorClass)) + "</span></div>" +
+              '<div class="stat-pill"><span class="lbl">HP</span><span class="val">' + escapeHtml(String(pc.currentHp)) + "/" + escapeHtml(String(pc.maxHp)) + "</span></div>" +
+              '<div class="stat-pill"><span class="lbl">Init</span><span class="val">' + formatMod(pc.initiativeMod) + "</span></div>" +
+            "</div>" +
+            attacksPreview +
+          "</div>"
+        );
+      }
+
+      function renderPcSheetBodyHtml(pc, options) {
+        options = options || {};
+        var combatantId = options.combatantId || null;
 
         function ab(score) {
           return formatMod(abilityMod(score));
@@ -2763,19 +3216,6 @@
           .join(", ");
 
         return (
-          "<h3>" + escapeHtml(pc.name) + "</h3>" +
-          (pc.playerName ? '<div class="subtitle">Player: ' + escapeHtml(pc.playerName) + "</div>" : "") +
-          '<div class="subtitle">' + escapeHtml(subtitle || "Player character") + "</div>" +
-          '<div class="source">Player Character Compendium' +
-            (pc.inspiration ? " · Inspiration" : "") +
-            (pc.background ? " · " + escapeHtml(pc.background) : "") +
-          "</div>" +
-          '<hr class="stat-rule" />' +
-          '<div class="stat-grid">' +
-            '<div class="stat-pill"><span class="lbl">AC</span><span class="val">' + escapeHtml(String(pc.armorClass)) + "</span></div>" +
-            '<div class="stat-pill"><span class="lbl">HP</span><span class="val">' + escapeHtml(String(pc.currentHp)) + "/" + escapeHtml(String(pc.maxHp)) + "</span></div>" +
-            '<div class="stat-pill"><span class="lbl">Init</span><span class="val">' + formatMod(pc.initiativeMod) + "</span></div>" +
-          "</div>" +
           '<div class="stat-line"><strong>Speed</strong> ' + escapeHtml(pc.speed || "—") + "</div>" +
           '<div class="stat-line"><strong>Hit Dice</strong> ' + escapeHtml(pc.hitDice || "—") + "</div>" +
           '<div class="stat-line"><strong>Proficiency</strong> ' + formatMod(pc.proficiencyBonus || 0) + "</div>" +
@@ -2815,6 +3255,14 @@
           renderTextBlock("Backstory / Allies", pc.backstory) +
           (currency ? '<div class="stat-line"><strong>Currency</strong> ' + escapeHtml(currency) + "</div>" : "") +
           renderTextBlock("Notes", pc.notes)
+        );
+      }
+
+      function renderPcDetailHtml(pc, options) {
+        return (
+          renderPcSummaryHtml(pc) +
+          '<details class="sheet-details"><summary>Full sheet</summary>' +
+          '<div class="sheet-full"><hr class="stat-rule" />' + renderPcSheetBodyHtml(pc, options) + "</div></details>"
         );
       }
 
@@ -2980,10 +3428,11 @@
 
       function selectPc(pc) {
         selectedPc = normalizePc(pc);
-        selectedPcSheet.innerHTML = renderPcSheetHtml(selectedPc);
+        selectedPcSheet.innerHTML = renderPcDetailHtml(selectedPc);
         selectedPcSheet.classList.add("visible");
         btnAddPc.disabled = false;
         btnEditPc.disabled = false;
+        btnDeletePc.disabled = false;
         renderPcList();
       }
 
@@ -3015,6 +3464,7 @@
                   "</button>" +
                   '<div class="pc-list-actions">' +
                     '<button type="button" class="btn-ghost" data-edit-pc="' + escapeAttr(pc.id) + '">Edit</button>' +
+                    '<button type="button" class="btn-ghost btn-delete-list" data-delete-pc="' + escapeAttr(pc.id) + '">Delete</button>' +
                   "</div>" +
                 "</div>" +
               "</li>"
@@ -3060,9 +3510,10 @@
 
       function selectMonster(monster) {
         selectedMonster = monster;
-        selectedStatBlock.innerHTML = renderStatBlockHtml(monster);
+        selectedStatBlock.innerHTML = renderMonsterDetailHtml(monster);
         selectedStatBlock.classList.add("visible");
         btnRollAdd.disabled = false;
+        btnDeleteMonster.disabled = !monster.isCustom;
         monsterSearch.value = monster.name;
         searchResults.classList.remove("open");
         monsterSearch.setAttribute("aria-expanded", "false");
@@ -3359,6 +3810,9 @@
 
         target.currentHp = hpAfter;
         if (target.pc) target.pc.currentHp = hpAfter;
+        if (target.stats && target.stats.isCustom) target.stats.currentHp = hpAfter;
+
+        syncCombatantToRoster(target);
 
         var sourceId = damageSourceSelect.value || "";
         var source = combatants.find(function (c) { return c.id === sourceId; });
@@ -3399,13 +3853,18 @@
         var activeId = getActiveId();
 
         if (!combatants.length) {
-          listEl.innerHTML = '<li class="empty-state">No combatants yet. Add heroes or roll monsters to begin.</li>';
+          listEl.innerHTML =
+            '<li class="empty-state">' +
+              "<p>No combatants yet.</p>" +
+              '<button type="button" class="btn-primary" id="btn-empty-add-roster">Add from Roster</button>' +
+            "</li>";
           turnBadge.classList.remove("active");
           turnBadge.innerHTML = "<span>Awaiting combatants…</span>";
           btnNext.disabled = true;
           btnClear.disabled = true;
           updateDamageSourceSelect();
           renderDamageTracker();
+          scheduleEncounterAutosave();
           return;
         }
 
@@ -3493,6 +3952,7 @@
 
         updateDamageSourceSelect();
         renderDamageTracker();
+        scheduleEncounterAutosave();
       }
 
       function openModal(el) {
@@ -3642,6 +4102,8 @@
           var total = d20 + mod;
           var label = qty > 1 ? baseName + " #" + i : baseName;
           var statsCopy = JSON.parse(JSON.stringify(selectedMonster));
+          var maxHp = statsCopy.hit_points;
+          var startHp = statsCopy.currentHp != null ? statsCopy.currentHp : maxHp;
 
           addCombatant({
             id: "c-" + (++idCounter),
@@ -3650,8 +4112,8 @@
             initiative: total,
             rollDetail: "d20 (" + d20 + ") " + formatMod(mod),
             stats: statsCopy,
-            currentHp: statsCopy.hit_points,
-            maxHp: statsCopy.hit_points,
+            currentHp: startHp,
+            maxHp: maxHp,
           });
         }
 
@@ -3756,6 +4218,14 @@
       });
 
       listEl.addEventListener("click", function (e) {
+        var emptyCta = e.target.closest("#btn-empty-add-roster");
+        if (emptyCta) {
+          switchRosterTab(lastRosterTab || "party");
+          var rosterStage = document.querySelector(".stage-roster");
+          if (rosterStage) rosterStage.scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+
         var viewBtn = e.target.closest("[data-view]");
         if (viewBtn) {
           var vid = viewBtn.getAttribute("data-view");
@@ -3853,6 +4323,7 @@
         if (!confirm("Clear the damage tracker log?")) return;
         damageLog = [];
         renderDamageTracker();
+        scheduleEncounterAutosave();
         showToast("Damage log cleared.");
       });
 
@@ -3902,6 +4373,81 @@
         openPcModal(selectedPc);
       });
 
+      btnDeletePc.addEventListener("click", function () {
+        if (!selectedPc) return;
+        deletePcById(selectedPc.id);
+      });
+
+      btnDeleteMonster.addEventListener("click", function () {
+        if (!selectedMonster || !selectedMonster.isCustom) return;
+        deleteCustomMonsterById(selectedMonster.id);
+      });
+
+      btnEncounterSaveAs.addEventListener("click", function () {
+        var name = prompt("Save current encounter as:");
+        if (!name || !name.trim()) return;
+        name = name.trim();
+        var named = loadNamedEncounters();
+        var existing = named.find(function (e) {
+          return e.name.toLowerCase() === name.toLowerCase();
+        });
+        if (existing && !confirm('Overwrite saved encounter "' + name + '"?')) return;
+        var entry = {
+          id: existing ? existing.id : "enc-" + Date.now(),
+          name: name,
+          snapshot: buildEncounterSnapshot(),
+          savedAt: Date.now(),
+        };
+        if (existing) {
+          var idx = named.findIndex(function (e) { return e.id === existing.id; });
+          named[idx] = entry;
+        } else {
+          named.unshift(entry);
+        }
+        saveNamedEncounters(named);
+        refreshEncounterSelect();
+        encounterSelect.value = entry.id;
+        btnEncounterLoad.disabled = false;
+        btnEncounterDelete.disabled = false;
+        showToast('Encounter saved as "' + name + '".');
+      });
+
+      btnEncounterLoad.addEventListener("click", function () {
+        var id = encounterSelect.value;
+        if (!id) return;
+        var entry = loadNamedEncounters().find(function (e) { return e.id === id; });
+        if (!entry || !entry.snapshot) return;
+        if (
+          combatants.length &&
+          !confirm('Load "' + entry.name + '"? The current encounter will be replaced.')
+        ) {
+          return;
+        }
+        restoringEncounter = true;
+        applyEncounterSnapshot(entry.snapshot);
+        restoringEncounter = false;
+        render();
+        showToast('Loaded encounter "' + entry.name + '".');
+      });
+
+      btnEncounterDelete.addEventListener("click", function () {
+        var id = encounterSelect.value;
+        if (!id) return;
+        var named = loadNamedEncounters();
+        var entry = named.find(function (e) { return e.id === id; });
+        if (!entry) return;
+        if (!confirm('Delete saved encounter "' + entry.name + '"?')) return;
+        saveNamedEncounters(named.filter(function (e) { return e.id !== id; }));
+        refreshEncounterSelect();
+        showToast('Deleted "' + entry.name + '".');
+      });
+
+      encounterSelect.addEventListener("change", function () {
+        var hasSelection = !!encounterSelect.value;
+        btnEncounterLoad.disabled = !hasSelection;
+        btnEncounterDelete.disabled = !hasSelection;
+      });
+
       document.getElementById("btn-close-pc").addEventListener("click", function () {
         closeModal(pcModal);
       });
@@ -3947,6 +4493,12 @@
       });
 
       pcListEl.addEventListener("click", function (e) {
+        var deleteBtn = e.target.closest("[data-delete-pc]");
+        if (deleteBtn) {
+          deletePcById(deleteBtn.getAttribute("data-delete-pc"));
+          return;
+        }
+
         var editBtn = e.target.closest("[data-edit-pc]");
         if (editBtn) {
           var editId = editBtn.getAttribute("data-edit-pc");
@@ -4013,7 +4565,9 @@
         if (!combatant || !combatant.pc || !combatant.pc.charges[cidx]) return;
         var tracker = combatant.pc.charges[cidx];
         tracker.current = Math.max(0, Math.min(tracker.max, tracker.current + delta));
+        syncCombatantToRoster(combatant);
         viewStatBlock.innerHTML = renderPcSheetHtml(combatant.pc, { combatantId: combatant.id });
+        scheduleEncounterAutosave();
       });
 
       var rosterTablist = document.querySelector(".roster-tabs");
@@ -4021,6 +4575,8 @@
         rosterTablist.addEventListener("click", function (e) {
           var tab = e.target.closest('[role="tab"]');
           if (!tab || !rosterTablist.contains(tab)) return;
+          var tabName = tab.getAttribute("data-roster-tab");
+          if (tabName) lastRosterTab = tabName;
           var paneId = tab.getAttribute("aria-controls");
           rosterTablist.querySelectorAll('[role="tab"]').forEach(function (t) {
             var active = t === tab;
@@ -4036,6 +4592,10 @@
         });
       }
 
+      refreshEncounterSelect();
+      if (loadLastEncounter()) {
+        showToast("Restored your last encounter.");
+      }
       renderPcList();
       syncDamageTrackerCollapse();
       window.addEventListener("resize", syncDamageTrackerCollapse);
